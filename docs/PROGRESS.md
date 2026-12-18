@@ -1,6 +1,6 @@
 # Progress log
 
-## 2026-12-18: milestone 0 built, gate passing (awaiting Taro's sign-off)
+## 2026-12-18: milestone 0 built; gate passed and signed off by Taro
 
 ### What was built
 
