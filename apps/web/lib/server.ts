@@ -1,20 +1,17 @@
-import { createDefaultRegistry, loadEnv, resolveFromRoot, type StageRegistry } from '@tbbe/core';
-import { createDb, type Db } from '@tbbe/db';
-import { LocalStorage } from '@tbbe/storage';
+import { loadEnv, loggerFromEnv } from '@tbbe/core';
+import { createOrchestrator, type Orchestrator } from '@tbbe/worker';
 
-/** Process-wide singletons, cached on globalThis so dev hot reloads don't leak connections. */
-const cache = globalThis as unknown as {
-  __tbbe?: { db: Db; storage: LocalStorage; registry: StageRegistry };
-};
+/**
+ * Process-wide orchestrator (Postgres, storage, registry, engine, queue), cached on globalThis
+ * so dev hot reloads don't leak connections. The dashboard reads through it and its actions
+ * call the engine; the worker process runs the stages.
+ */
+const cache = globalThis as unknown as { __tbbe?: Orchestrator };
 
-export function services() {
+export function services(): Orchestrator {
   if (!cache.__tbbe) {
     const env = loadEnv();
-    cache.__tbbe = {
-      db: createDb(env.DATABASE_URL, { max: 5 }),
-      storage: new LocalStorage(resolveFromRoot(env.DATA_DIR)),
-      registry: createDefaultRegistry(),
-    };
+    cache.__tbbe = createOrchestrator(env, { logger: loggerFromEnv(env, 'web') });
   }
   return cache.__tbbe;
 }

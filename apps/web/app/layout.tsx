@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             The Business Behind Everything
           </Link>
           <nav>
+            <Link href="/topics">Topics</Link>
             <Link href="/episodes">Episodes</Link>
             <a href="/admin/queues">Queues</a>
           </nav>

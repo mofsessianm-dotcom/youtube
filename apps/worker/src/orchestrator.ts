@@ -5,6 +5,7 @@ import {
   loadEngineConfig,
   loggerFromEnv,
   PipelineEngine,
+  type EngineConfig,
   type Providers,
   resolveFromRoot,
   type StageJob,
@@ -27,6 +28,7 @@ export interface Orchestrator {
   providers: Providers;
   queue: Queue<StageJob>;
   engine: PipelineEngine;
+  config: EngineConfig;
   logger: Logger;
   close(): Promise<void>;
 }
@@ -70,6 +72,7 @@ export function createOrchestrator(
     providers,
     queue,
     engine,
+    config,
     logger,
     async close() {
       await queue.close();

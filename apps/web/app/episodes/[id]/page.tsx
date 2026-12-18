@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AutoRefresh } from '../../../components/auto-refresh';
 import { Badge, SpendBar } from '../../../components/badge';
+import { ResumeForm } from '../../../components/resume-form';
 import { duration, short, time, usd } from '../../../lib/format';
 import { getEpisodeDetail, runState } from '../../../lib/queries';
 
@@ -30,6 +31,21 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
       {pausedReason ? (
         <div className="banner banner-warn" role="alert">
           <strong>Paused: budget cap reached.</strong> {pausedReason}
+        </div>
+      ) : null}
+      {episode.status === 'awaiting_topic_approval' ? (
+        <div className="banner banner-warn">
+          The shortlist is ready: <Link href="/topics">pick a topic</Link>.
+        </div>
+      ) : null}
+      {episode.status === 'paused_budget' || episode.status.endsWith('_failed') ? (
+        <div className="panel">
+          <p className="small">
+            {episode.status === 'paused_budget'
+              ? 'Raise the cap, then resume: finished stages are reused, only the paused stage runs.'
+              : 'Resume re-runs the failed stage (after fixing its cause); finished stages are reused.'}
+          </p>
+          <ResumeForm episodeId={episode.id} capUsd={episode.costCapUsd.toNumber()} />
         </div>
       ) : null}
 

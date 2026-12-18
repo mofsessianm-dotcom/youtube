@@ -18,7 +18,7 @@ You propose episode topics. A good topic has:
 Be accurate. Never invent a fact; when unsure of a detail, describe it less specifically rather than guessing. Give the US stock ticker only if the company is or was listed on a US exchange and you are sure of it; otherwise null.`;
 
 export function discoverInstructions(count: number): string {
-  return `Propose exactly ${count} distinct topic candidates for the request in the input. Spread them across industries and decades. Do not propose any company + angle listed in "avoid" (past episodes), or a near variant of one. Each logline is one paragraph of three or four concrete sentences, written to make a viewer want to watch.`;
+  return `Propose exactly ${count} distinct topic candidates for the request in the input. Spread them across industries and decades. Do not propose any company + angle listed in "avoid" (past episodes), or a near variant of one. The decisive moment is one sentence saying who decided what, and when (include the year). Each logline is one paragraph of three or four concrete sentences, written to make a viewer want to watch.`;
 }
 
 export const DEDUPE_SYSTEM = `You compare documentary topics. Two topics are the same story when they cover the same company and turn on the same decision or event, even if worded differently. Different decisions at the same company are different stories.`;

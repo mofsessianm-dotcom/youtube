@@ -162,9 +162,7 @@ export const topicDiscover = defineStage({
           data: {
             company: c.company,
             angle: c.angle,
-            decisiveMoment: c.decisionYear
-              ? `${c.decisiveMoment} (${c.decisionYear})`
-              : c.decisiveMoment,
+            decisiveMoment: c.decisiveMoment,
             logline: c.logline,
             ticker: c.ticker,
             status: reasons.has(i) ? 'rejected' : 'candidate',

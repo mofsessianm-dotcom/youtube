@@ -207,3 +207,115 @@ td.error {
 .step-awaiting_approval {
   border-left-color: var(--warn);
 }
+.btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+.btn-danger {
+  border-color: var(--bad);
+  color: #fca5a5;
+}
+.form-error {
+  color: #fca5a5;
+  font-size: 12px;
+  margin-left: 8px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.form {
+  display: grid;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 4px 16px;
+}
+.text,
+.num-input,
+textarea {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+}
+.text {
+  width: 100%;
+}
+.num-input {
+  width: 90px;
+}
+.candidate-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.candidate-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.candidate-head p {
+  margin: 2px 0 0;
+}
+.rank {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 36px;
+}
+.total {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--warn);
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.score {
+  display: grid;
+  gap: 2px;
+}
+.score .bar {
+  width: 100%;
+}
+tr.dim td {
+  opacity: 0.55;
+}
+details summary {
+  cursor: pointer;
+  color: #93c5fd;
+  margin: 6px 0;
+}
+.shortlist {
+  margin-bottom: 28px;
+}

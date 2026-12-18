@@ -36,6 +36,35 @@ createBullBoard({
 
 const server = express();
 server.disable('x-powered-by');
+
+// No auth yet, so guard what a browser can be tricked into sending:
+// - Host must be this machine's address (blocks DNS-rebinding attacks from other websites);
+// - writes must come from the dashboard's own origin (blocks cross-site requests), and API
+//   writes must be JSON (a cross-site form can't send that without a CORS preflight).
+const port = env.WEB_PORT;
+const allowedHosts = new Set(
+  [env.WEB_HOST, '127.0.0.1', 'localhost', '[::1]'].map((h) => `${h}:${port}`),
+);
+const allowedOrigins = new Set([...allowedHosts].map((h) => `http://${h}`));
+server.use((req, res, next) => {
+  if (!req.headers.host || !allowedHosts.has(req.headers.host)) {
+    res.status(421).send('This dashboard only answers on its loopback address.');
+    return;
+  }
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const origin = req.headers.origin;
+    if (!origin || !allowedOrigins.has(origin)) {
+      res.status(403).send('Cross-origin writes are not allowed.');
+      return;
+    }
+    if (req.path.startsWith('/api/') && !req.is('application/json')) {
+      res.status(415).send('Send JSON.');
+      return;
+    }
+  }
+  next();
+});
+
 server.use('/admin/queues', board.getRouter() as express.Router);
 server.use((req, res) => void handle(req, res));
 

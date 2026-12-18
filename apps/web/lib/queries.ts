@@ -1,4 +1,4 @@
-import { stageFromStatus } from '@tbbe/core';
+import { stageFromStatus, topicScoreOutputSchema } from '@tbbe/core';
 import { Prisma, type StageRun } from '@tbbe/db';
 import { services } from './server';
 
@@ -132,4 +132,102 @@ export async function getEpisodeDetail(id: string) {
 export function runState(run: StageRun): TimelineState {
   if (run.reusedFromId) return 'reused';
   return run.status;
+}
+
+export interface ShortlistVideo {
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  url: string;
+  views: number;
+  outlierRatio: number | null;
+  publishedAt: string;
+  relevant: boolean;
+  counted: boolean;
+}
+
+export interface ShortlistEntry {
+  id: string;
+  rank: number;
+  company: string;
+  angle: string;
+  decisiveMoment: string;
+  logline: string;
+  ticker: string | null;
+  scores: { demand: number; gap: number; sourceability: number; story: number; evergreen: number };
+  total: number;
+  videos: ShortlistVideo[];
+  medianOutlierRatio: number | null;
+  sourceability: Record<string, unknown>;
+  storyNotes: Record<string, string> | null;
+}
+
+/** /topics: searches still running, and shortlists waiting for your pick. */
+export async function getTopicsPage() {
+  const { db, storage } = services();
+  const searching = await db.episode.findMany({
+    where: {
+      pipeline: 'main',
+      status: {
+        in: [
+          'created',
+          'topic_discover_running',
+          'topic_score_running',
+          'topic_discover_failed',
+          'topic_score_failed',
+          'paused_budget',
+        ],
+      },
+      company: null,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+  });
+  const awaiting = await db.episode.findMany({
+    where: { status: 'awaiting_topic_approval' },
+    orderBy: { createdAt: 'desc' },
+  });
+  const shortlists = [];
+  for (const episode of awaiting) {
+    const gateRun = await db.stageRun.findFirst({
+      where: { episodeId: episode.id, stage: 'gate.topic', status: 'awaiting_approval' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!gateRun?.inputRef) continue;
+    const input = topicScoreOutputSchema.parse(
+      JSON.parse((await storage.get(gateRun.inputRef)).toString()),
+    );
+    const rows = await db.topicCandidate.findMany({
+      where: { id: { in: input.shortlist.map((s) => s.id) } },
+    });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const entries: ShortlistEntry[] = input.shortlist.map((s, i) => {
+      const evidence = (byId.get(s.id)?.evidence ?? {}) as {
+        demand?: { videos?: ShortlistVideo[]; medianOutlierRatio?: number | null };
+        sourceability?: Record<string, unknown>;
+        story?: Record<string, string>;
+      };
+      return {
+        id: s.id,
+        rank: i + 1,
+        company: s.company,
+        angle: s.angle,
+        decisiveMoment: s.decisiveMoment,
+        logline: s.logline,
+        ticker: s.ticker,
+        scores: s.scores,
+        total: s.total,
+        videos: evidence.demand?.videos ?? [],
+        medianOutlierRatio: evidence.demand?.medianOutlierRatio ?? null,
+        sourceability: evidence.sourceability ?? {},
+        storyNotes: evidence.story ?? null,
+      };
+    });
+    const rejected = await db.topicCandidate.count({
+      where: { episodeId: episode.id, status: 'rejected' },
+    });
+    const total = await db.topicCandidate.count({ where: { episodeId: episode.id } });
+    shortlists.push({ episode, entries, rejected, total });
+  }
+  return { searching, shortlists };
 }
