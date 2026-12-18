@@ -3,7 +3,7 @@
  * first live episode. Needs PROVIDERS=live, ANTHROPIC_API_KEY, YOUTUBE_API_KEY and
  * SEC_USER_AGENT in .env.
  *
- *   Claude   one Haiku call, ~20 tokens in and at most 16 out (about $0.00001)
+ *   Claude   one Haiku call at low effort, ~20 tokens in (well under $0.001)
  *   YouTube  videos.list for one video: 1 unit of the 10,000-unit daily pool
  *   EDGAR    the ticker list and one company's submissions: free, checks your User-Agent
  *

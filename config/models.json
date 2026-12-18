@@ -22,7 +22,7 @@
     "research.fetch": {
       "model": "claude-haiku-5-5",
       "effort": "low",
-      "maxTokens": 1000,
+      "maxTokens": 4000,
       "webFetchMaxUses": 1,
       "maxContentTokens": 25000
     },

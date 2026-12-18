@@ -20,12 +20,34 @@ export async function waitFor<T>(
   );
 }
 
+/**
+ * Polls until the episode reaches `status`. Fails at once, with the failed run's error, if the
+ * episode ends somewhere else first (a final stage failure, a budget pause, a rejection), so a
+ * broken stage reads as its own error rather than a timeout.
+ */
 export function waitForStatus(db: Db, episodeId: string, status: string, timeoutMs = 30_000) {
   return waitFor(
     `episode ${episodeId} to reach ${status}`,
     async () => {
       const episode = await db.episode.findUniqueOrThrow({ where: { id: episodeId } });
-      return episode.status === status ? episode : null;
+      if (episode.status === status) return episode;
+      const stuck =
+        episode.status.endsWith('_failed') ||
+        episode.status === 'paused_budget' ||
+        episode.status === 'rejected';
+      if (stuck) {
+        const run = await db.stageRun.findFirst({
+          where: { episodeId, status: { in: ['failed', 'paused_budget'] } },
+          orderBy: { createdAt: 'desc' },
+        });
+        throw new Error(
+          `Episode ${episodeId} reached ${episode.status} while waiting for ${status}` +
+            (run
+              ? `: ${run.stage} attempt ${run.attempt}: ${run.error ?? 'no error recorded'}`
+              : ''),
+        );
+      }
+      return null;
     },
     { timeoutMs },
   );

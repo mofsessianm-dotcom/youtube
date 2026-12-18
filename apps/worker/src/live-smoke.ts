@@ -54,7 +54,8 @@ export async function runLiveSmoke(
     const model = config.models.purposes['topic.dedupe']!.model;
     const result = await budgetedLlm(providers.llm, scope).complete(
       [{ role: 'user', content: 'Reply with the single word OK.' }],
-      { model, maxTokens: 16, purpose: 'live.smoke' },
+      // Haiku 5.5 thinks by default and thinking counts toward max_tokens: leave it room.
+      { model, maxTokens: 1024, effort: 'low', purpose: 'live.smoke' },
     );
     return `${result.model} replied "${result.text.trim()}" (${result.usage.inputTokens} in, ${result.usage.outputTokens} out)`;
   });

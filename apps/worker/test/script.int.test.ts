@@ -65,7 +65,7 @@ describe('script stages: draft, fact-check, revise, lint, gate (mock providers)'
       payload: { candidateId: acme!.id },
     });
     await waitForStatus(db, episodeId, 'awaiting_script_approval', 120_000);
-  });
+  }, 180_000);
 
   afterAll(async () => {
     await worker.close();
