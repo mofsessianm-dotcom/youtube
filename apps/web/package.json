@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "tsc --noEmit -p .",
     "dev": "tsx server.ts",
     "build": "next build",
     "start": "NODE_ENV=production tsx server.ts"
@@ -26,7 +27,6 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "eslint-config-next": "^16.5.3"
+    "@types/react-dom": "^19.3.0"
   }
 }

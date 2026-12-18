@@ -9,11 +9,12 @@ import path from 'node:path';
 export function findRepoRoot(start: string = process.cwd()): string {
   const override = process.env.TBBE_ROOT;
   if (override) return path.resolve(override);
-  let dir = path.resolve(start);
+  // The turbopackIgnore hints stop Next from tracing the whole repo into its build output.
+  let dir = path.resolve(/*turbopackIgnore: true*/ start);
   for (;;) {
-    if (existsSync(path.join(dir, 'pnpm-workspace.yaml'))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) return path.resolve(start);
+    if (existsSync(path.join(/*turbopackIgnore: true*/ dir, 'pnpm-workspace.yaml'))) return dir;
+    const parent = path.dirname(/*turbopackIgnore: true*/ dir);
+    if (parent === dir) return path.resolve(/*turbopackIgnore: true*/ start);
     dir = parent;
   }
 }
