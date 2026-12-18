@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+data/
+.next/
+**/generated/
+**/migrations/
+docs/
+*.md

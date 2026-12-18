@@ -10,3 +10,6 @@ coverage/
 .DS_Store
 __pycache__/
 .venv/
+packages/db/src/generated/
+apps/web/next-env.d.ts
+*.tsbuildinfo

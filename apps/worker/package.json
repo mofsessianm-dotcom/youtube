@@ -1,0 +1,23 @@
+{
+  "name": "@tbbe/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "dev": "tsx src/main.ts",
+    "start": "NODE_ENV=production tsx src/main.ts"
+  },
+  "dependencies": {
+    "@tbbe/core": "workspace:*",
+    "@tbbe/db": "workspace:*",
+    "@tbbe/providers": "workspace:*",
+    "@tbbe/storage": "workspace:*",
+    "bullmq": "^6.7.15",
+    "ioredis": "^6.2.0",
+    "zod": "^4.6.7"
+  }
+}

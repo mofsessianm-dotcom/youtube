@@ -1,0 +1,52 @@
+{
+  "name": "tbbe",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "doctor": "tsx scripts/doctor.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --no-bail typecheck",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:gate": "pnpm test:gate:engine && pnpm test:gate:web",
+    "test:gate:engine": "vitest run --project gate-engine",
+    "test:gate:web": "vitest run --project gate-web",
+    "db:migrate": "pnpm --filter @tbbe/db migrate:deploy",
+    "db:migrate:dev": "pnpm --filter @tbbe/db migrate:dev",
+    "db:generate": "pnpm --filter @tbbe/db generate",
+    "db:seed": "pnpm --filter @tbbe/db seed",
+    "db:gen-status": "tsx scripts/gen-status-enum.ts",
+    "dev:web": "pnpm --filter @tbbe/web dev",
+    "dev:worker": "pnpm --filter @tbbe/worker dev",
+    "start:web": "pnpm --filter @tbbe/web start",
+    "start:worker": "pnpm --filter @tbbe/worker start",
+    "demo:m0": "tsx scripts/demo-m0.ts",
+    "demo:kill-worker": "tsx scripts/kill-worker.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tbbe/core": "workspace:*",
+    "@tbbe/db": "workspace:*",
+    "@tbbe/providers": "workspace:*",
+    "@tbbe/storage": "workspace:*",
+    "@tbbe/worker": "workspace:*",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
