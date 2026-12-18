@@ -1,10 +1,12 @@
 import type {
+  FetchedDocument,
   LlmCallOptions,
   LlmJsonResult,
   LlmMessage,
   LlmProvider,
   LlmResult,
   LlmUsage,
+  WebSearchHit,
 } from '@tbbe/core';
 import type { z } from 'zod';
 
@@ -13,6 +15,9 @@ export interface MockLlmReply {
   data?: unknown;
   text?: string;
   usage?: Partial<LlmUsage>;
+  toolCalls?: { name: string; input: unknown }[];
+  webSearchResults?: WebSearchHit[];
+  fetchedDocuments?: FetchedDocument[];
 }
 
 export interface MockLlmRequest {
@@ -86,6 +91,14 @@ export class MockLlmProvider implements LlmProvider {
       outputTokens: Math.ceil(text.length / 4),
       ...reply.usage,
     };
-    return { text, model: options.model, stopReason: 'end_turn', usage };
+    return {
+      text,
+      model: options.model,
+      stopReason: reply.toolCalls?.length ? 'tool_use' : 'end_turn',
+      usage,
+      ...(reply.toolCalls ? { toolCalls: reply.toolCalls } : {}),
+      ...(reply.webSearchResults ? { webSearchResults: reply.webSearchResults } : {}),
+      ...(reply.fetchedDocuments ? { fetchedDocuments: reply.fetchedDocuments } : {}),
+    };
   }
 }

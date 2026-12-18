@@ -5,6 +5,7 @@ import {
   createDefaultRegistry,
   createLogger,
   defineStage,
+  gateStage,
   parseEnv,
   RetryableError,
   type StageRegistry,
@@ -27,6 +28,8 @@ const aOut = z.object({ mode: paramsSchema.shape.mode, fromA: z.literal(true) })
 
 function testRegistry(): StageRegistry {
   const registry = createDefaultRegistry();
+  // A generic pass-through gate: the real gate.topic expects a topic shortlist as input.
+  registry.replace(gateStage('gate.topic'));
   registry.replace(
     defineStage({
       name: 'selftest.a',

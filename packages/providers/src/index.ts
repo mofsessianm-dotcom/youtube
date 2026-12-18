@@ -7,4 +7,5 @@ export * from './live/youtube';
 export * from './mock/edgar';
 export * from './mock/llm';
 export * from './mock/llm-handlers';
+export * from './mock/m1-handlers';
 export * from './mock/youtube';

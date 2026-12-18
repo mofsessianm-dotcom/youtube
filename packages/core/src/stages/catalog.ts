@@ -9,7 +9,10 @@ import {
   isGateName,
 } from './names';
 import { StageRegistry } from './registry';
+import { gateTopic } from './gate-topic';
 import { selftestA, selftestB, selftestC } from './selftest';
+import { topicDiscover } from './topic-discover';
+import { topicScore } from './topic-score';
 import { type StageDefinition, type StageRuntime, defineStage } from './types';
 
 /** Facts about each main-pipeline stage from the build plan's stage table. */
@@ -79,11 +82,21 @@ export function gateStage(name: StageName): StageDefinition {
   });
 }
 
+/** Stages built so far. Every other reserved name gets a gate or a placeholder. */
+const IMPLEMENTED: StageDefinition[] = [
+  topicDiscover as StageDefinition,
+  topicScore as StageDefinition,
+  gateTopic as StageDefinition,
+];
+
 /** Every reserved stage, the gates, the selftest stages, and the main and selftest pipelines. */
 export function createDefaultRegistry(): StageRegistry {
   const registry = new StageRegistry();
+  const implemented = new Map(IMPLEMENTED.map((s) => [s.name, s]));
   for (const name of [...BUILT_STAGE_NAMES, ...RESERVED_STAGE_NAMES]) {
-    registry.register(isGateName(name) ? gateStage(name) : placeholderStage(name));
+    registry.register(
+      implemented.get(name) ?? (isGateName(name) ? gateStage(name) : placeholderStage(name)),
+    );
   }
   registry.register(selftestA).register(selftestB).register(selftestC);
   // Milestone 1: the main pipeline ends at gate.script; approving the script completes the

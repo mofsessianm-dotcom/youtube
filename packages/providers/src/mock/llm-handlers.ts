@@ -1,4 +1,5 @@
 import type { MockLlmHandler } from './llm';
+import { M1_MOCK_HANDLERS } from './m1-handlers';
 
 /**
  * Canned answers by call purpose. Milestone 1 adds one per LLM stage (or replays recorded
@@ -9,4 +10,5 @@ export const DEFAULT_MOCK_LLM_HANDLERS: Record<string, MockLlmHandler> = {
     data: { greeting: 'Hello from the selftest: the paid-call path works.' },
     usage: { inputTokens: 1_200, outputTokens: 300 },
   }),
+  ...M1_MOCK_HANDLERS,
 };
