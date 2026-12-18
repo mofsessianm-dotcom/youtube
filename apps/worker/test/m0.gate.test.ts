@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createLogger, parseEnv, resolveFromRoot } from '@tbbe/core';
 import type { Episode, StageRun } from '@tbbe/db';
@@ -37,7 +37,7 @@ describe('Milestone 0 gate', () => {
   let killedAt: Date;
 
   beforeAll(async () => {
-    rmSync(dataDir, { recursive: true, force: true });
+    // The gate storage folder is emptied once by test/setup/reset-gate-data.ts.
     mkdirSync(dataDir, { recursive: true });
     orchestrator = createOrchestrator(env, { logger: createLogger({ level: 'silent' }) });
     first = startWorker('worker 1');

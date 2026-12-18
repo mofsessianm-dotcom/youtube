@@ -1,16 +1,15 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { resolveFromRoot } from '@tbbe/core';
 import { createDb } from '@tbbe/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ManagedProcess, REPO_ROOT } from '../../../test/setup/processes';
+import type { ManagedProcess } from '../../../test/setup/processes';
+import { startDashboard, text } from '../../../test/setup/web-server';
 
 /**
- * Milestone 0 gate, point 5: the dashboard shows all of the above. Builds the app, starts the
- * real server (Next + Bull Board) on 127.0.0.1 and a free port, and reads the pages the
+ * Milestone 0 gate, point 5: the dashboard shows all of the above. Starts the built server
+ * (Next + Bull Board) on 127.0.0.1 and a free port, and reads the pages the
  * engine gate's episodes produced. Run `pnpm test:gate:engine` first (`pnpm test:gate` runs
  * both).
  */
@@ -18,27 +17,6 @@ import { ManagedProcess, REPO_ROOT } from '../../../test/setup/processes';
 interface GateEpisodes {
   ok: { id: string; slug: string };
   budget: { id: string; slug: string };
-}
-
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address() as net.AddressInfo;
-      server.close(() => resolve(port));
-    });
-  });
-}
-
-/** Page text without tags or React's comment separators, whitespace collapsed. */
-function text(html: string): string {
-  return html
-    .replace(/<!--.*?-->/gs, '')
-    .replace(/<script[\s\S]*?<\/script>/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ');
 }
 
 describe('Milestone 0 gate (dashboard)', () => {
@@ -65,22 +43,7 @@ describe('Milestone 0 gate (dashboard)', () => {
       await db.$disconnect();
     }
 
-    execFileSync('pnpm', ['--filter', '@tbbe/web', 'build'], { cwd: REPO_ROOT, stdio: 'pipe' });
-    const port = await freePort();
-    server = new ManagedProcess('web', 'server.ts', {
-      cwd: path.join(REPO_ROOT, 'apps/web'),
-      env: {
-        ...process.env,
-        NODE_ENV: 'production',
-        WEB_HOST: '127.0.0.1',
-        WEB_PORT: String(port),
-        LOG_LEVEL: 'info',
-        LOG_PRETTY: 'false',
-      },
-    });
-    const ready = await server.waitForLog('dashboard on');
-    address = ready.address as { address: string; port: number };
-    base = `http://127.0.0.1:${port}`;
+    ({ server, base, address } = await startDashboard());
   });
 
   afterAll(async () => {

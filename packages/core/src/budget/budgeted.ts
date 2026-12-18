@@ -33,7 +33,8 @@ export interface BudgetScope {
   guard: BudgetGuard;
   pricing: Pricing;
   episodeId: string;
-  stageRunId: string;
+  /** The run being charged; null for calls outside a stage (`pnpm live:smoke`). */
+  stageRunId: string | null;
   logger: Logger;
 }
 

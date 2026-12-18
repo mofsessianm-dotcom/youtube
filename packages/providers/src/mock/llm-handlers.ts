@@ -10,5 +10,6 @@ export const DEFAULT_MOCK_LLM_HANDLERS: Record<string, MockLlmHandler> = {
     data: { greeting: 'Hello from the selftest: the paid-call path works.' },
     usage: { inputTokens: 1_200, outputTokens: 300 },
   }),
+  'live.smoke': () => ({ text: 'OK', usage: { inputTokens: 14, outputTokens: 2 } }),
   ...M1_MOCK_HANDLERS,
 };

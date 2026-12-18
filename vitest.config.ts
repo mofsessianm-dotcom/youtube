@@ -36,7 +36,7 @@ export default defineConfig({
         test: {
           name: 'gate-engine',
           include: ['apps/worker/test/**/*.gate.test.ts'],
-          globalSetup: ['test/setup/reset-test-infra.ts'],
+          globalSetup: ['test/setup/reset-test-infra.ts', 'test/setup/reset-gate-data.ts'],
           env: { ...infraEnv, DATA_DIR: GATE_DATA_DIR },
           fileParallelism: false,
           testTimeout: 180_000,
@@ -47,6 +47,7 @@ export default defineConfig({
         test: {
           name: 'gate-web',
           include: ['apps/web/test/**/*.gate.test.ts'],
+          globalSetup: ['test/setup/build-web.ts'],
           env: { ...infraEnv, DATA_DIR: GATE_DATA_DIR },
           fileParallelism: false,
           testTimeout: 300_000,

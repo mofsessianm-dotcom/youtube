@@ -27,7 +27,8 @@
     "start:web": "pnpm --filter @tbbe/web start",
     "start:worker": "pnpm --filter @tbbe/worker start",
     "demo:m0": "tsx scripts/demo-m0.ts",
-    "demo:kill-worker": "tsx scripts/kill-worker.ts"
+    "demo:kill-worker": "tsx scripts/kill-worker.ts",
+    "live:smoke": "tsx scripts/live-smoke.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
