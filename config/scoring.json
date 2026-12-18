@@ -1,0 +1,28 @@
+{
+  "seedThemes": [
+    "companies that collapsed after one decision",
+    "hidden monopolies in everyday products",
+    "pricing strategies that changed an industry",
+    "how a familiar brand really makes its money",
+    "acquisitions that destroyed the company that bought them"
+  ],
+  "candidatesPerRun": 25,
+  "shortlistSize": 5,
+  "weights": {
+    "demand": 0.35,
+    "gap": 0.2,
+    "sourceability": 0.2,
+    "story": 0.2,
+    "evergreen": 0.05
+  },
+  "demand": {
+    "searchResults": 15,
+    "topRelevantVideos": 5,
+    "channelUploadsForMedian": 15,
+    "minViewsFloor": 10000
+  },
+  "gap": {
+    "strongOutlierRatio": 3,
+    "recentMonths": 12
+  }
+}

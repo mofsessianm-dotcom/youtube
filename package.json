@@ -1,0 +1,45 @@
+{
+  "name": "tbbe-studio",
+  "private": true,
+  "description": "Production studio for The Business Behind Everything, a faceless business documentary channel",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @tbbe/web --filter @tbbe/worker dev",
+    "dev:web": "pnpm --filter @tbbe/web dev",
+    "dev:worker": "pnpm --filter @tbbe/worker dev",
+    "build": "pnpm --filter @tbbe/web build",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:gate:m0": "vitest run --project integration tests/m0-gate.test.ts",
+    "db:generate": "pnpm --filter @tbbe/db generate",
+    "db:migrate": "pnpm --filter @tbbe/db migrate",
+    "demo:m0": "pnpm --filter @tbbe/worker demo:m0"
+  },
+  "devDependencies": {
+    "@tbbe/core": "workspace:*",
+    "@tbbe/db": "workspace:*",
+    "@tbbe/providers": "workspace:*",
+    "@tbbe/stages": "workspace:*",
+    "@tbbe/storage": "workspace:*",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.23.1",
+    "bullmq": "^5.81.6",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "msgpackr-extract"
+    ]
+  }
+}

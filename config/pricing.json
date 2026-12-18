@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-18",
+  "sources": [
+    "https://platform.claude.com/docs/en/about-claude/pricing",
+    "https://developers.google.com/youtube/data/guides/quota_and_compliance_audits"
+  ],
+  "anthropic": {
+    "models": {
+      "claude-opus-5-5": { "inputPerMTok": 4, "outputPerMTok": 20 },
+      "claude-sonnet-5-5": { "inputPerMTok": 2, "outputPerMTok": 10 },
+      "claude-haiku-5-5": { "inputPerMTok": 0.1, "outputPerMTok": 0.5, "note": "Price applies to prompts up to 100,000 tokens" }
+    },
+    "webSearchPer1000": 10,
+    "webFetchNote": "Web fetch has no charge beyond tokens"
+  },
+  "youtube": {
+    "usdPerUnit": 0,
+    "dailyUnits": 10000,
+    "dailySearchCalls": 100
+  },
+  "mock": {
+    "usdPerCall": 0.001
+  }
+}

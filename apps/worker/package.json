@@ -1,0 +1,26 @@
+{
+  "name": "@tbbe/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "demo:m0": "tsx src/demo-m0.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bull-board/api": "^9.14.0",
+    "@bull-board/express": "^9.14.0",
+    "@tbbe/core": "workspace:*",
+    "@tbbe/db": "workspace:*",
+    "@tbbe/providers": "workspace:*",
+    "@tbbe/stages": "workspace:*",
+    "@tbbe/storage": "workspace:*",
+    "bullmq": "^5.81.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}
