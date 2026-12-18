@@ -19,6 +19,17 @@ export class NotImplementedError extends Error {
   override name = 'NotImplementedError';
 }
 
+/** The model (and any fallback) declined the request. Not retryable: the same request declines again. */
+export class RefusalError extends Error {
+  override name = 'RefusalError';
+  constructor(
+    message: string,
+    readonly category: string | null,
+  ) {
+    super(message);
+  }
+}
+
 export class PricingError extends Error {
   override name = 'PricingError';
 }
@@ -77,7 +88,8 @@ export function isRetryable(error: unknown, depth = 0): boolean {
     error instanceof ContradictedFactError ||
     error instanceof BudgetExceededError ||
     error instanceof NotImplementedError ||
-    error instanceof PricingError
+    error instanceof PricingError ||
+    error instanceof RefusalError
   ) {
     return false;
   }

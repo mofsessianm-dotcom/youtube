@@ -66,6 +66,7 @@ enum EpisodeStatus {
   rejected
   canceled
 }
+
 // </generated:EpisodeStatus>
 
 enum TopicStatus {
@@ -138,19 +139,21 @@ enum StageRunStatus {
 }
 
 model Episode {
-  id            String        @id @default(cuid())
-  slug          String        @unique
-  workingTitle  String
-  company       String?
-  status        EpisodeStatus @default(created)
+  id                      String        @id @default(cuid())
+  slug                    String        @unique
+  workingTitle            String
+  company                 String?
+  status                  EpisodeStatus @default(created)
   /// Which pipeline the episode runs: "main" or "selftest".
-  pipeline      String        @default("main")
+  pipeline                String        @default("main")
   /// Input for the pipeline's first stage (typed topic, seed themes, selftest options).
-  params        Json          @default("{}")
-  targetMinutes Int           @default(11)
-  costCapUsd    Decimal       @default(10) @db.Decimal(12, 4)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  params                  Json          @default("{}")
+  targetMinutes           Int           @default(11)
+  costCapUsd              Decimal       @default(10) @db.Decimal(12, 4)
+  /// The ScriptVersion approved at gate.script (locked).
+  approvedScriptVersionId String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
 
   topicCandidates TopicCandidate[]
   sources         Source[]
@@ -179,6 +182,14 @@ model TopicCandidate {
   /// Competing videos with outlier ratios and links, filing counts.
   evidence           Json        @default("{}")
   status             TopicStatus @default(candidate)
+  /// Stock ticker when the company is public.
+  ticker             String?
+  /// Ten-digit EDGAR CIK when found.
+  cik                String?
+  /// Why the candidate was rejected (e.g. duplicates a past episode).
+  rejectReason       String?
+  /// The topic.discover run that created it.
+  stageRunId         String?
   episodeId          String?
   createdAt          DateTime    @default(now())
 
@@ -186,6 +197,7 @@ model TopicCandidate {
 
   @@index([company])
   @@index([status])
+  @@index([stageRunId])
 }
 
 model Source {
@@ -202,12 +214,15 @@ model Source {
   contentHash  String
   /// Storage key of the stored text copy (not an absolute path).
   snapshotPath String
+  /// The research.collect run that created it.
+  stageRunId   String?
   createdAt    DateTime   @default(now())
 
   episode  Episode   @relation(fields: [episodeId], references: [id])
   excerpts Excerpt[]
 
   @@index([episodeId])
+  @@index([stageRunId])
 }
 
 model Excerpt {
@@ -234,6 +249,10 @@ model ScriptVersion {
   wordCount        Int
   estimatedSeconds Int
   status           ScriptStatus @default(draft)
+  /// The run that wrote it (null for a human edit).
+  stageRunId       String?
+  /// The version this one was revised or edited from.
+  parentVersionId  String?
   createdAt        DateTime     @default(now())
 
   episode Episode @relation(fields: [episodeId], references: [id])
@@ -243,21 +262,26 @@ model ScriptVersion {
 }
 
 model Claim {
-  id              String       @id @default(cuid())
-  scriptVersionId String
+  id                  String       @id @default(cuid())
+  scriptVersionId     String
   /// The claim's id inside the script body, e.g. "c3".
-  key             String
-  text            String
-  type            ClaimType
+  key                 String
+  text                String
+  type                ClaimType
   /// 1, or 2 for allegations.
-  requiredSources Int          @default(1)
-  verdict         ClaimVerdict @default(unverified)
-  verifierNote    String?
+  requiredSources     Int          @default(1)
+  verdict             ClaimVerdict @default(unverified)
+  verifierNote        String?
+  suggestedCorrection String?
+  /// hash(text, type, excerpt texts): an unchanged claim reuses an earlier verdict.
+  checkKey            String?
+  checkedAt           DateTime?
 
   scriptVersion ScriptVersion  @relation(fields: [scriptVersionId], references: [id])
   excerpts      ClaimExcerpt[]
 
   @@unique([scriptVersionId, key])
+  @@index([checkKey])
 }
 
 model ClaimExcerpt {

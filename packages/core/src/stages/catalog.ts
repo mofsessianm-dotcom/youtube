@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { NotImplementedError } from '../errors';
 import {
   BUILT_STAGE_NAMES,
-  MAIN_STAGE_NAMES,
+  type MAIN_STAGE_NAMES,
   RESERVED_STAGE_NAMES,
   SELFTEST_STAGE_NAMES,
   type StageName,
@@ -86,7 +86,9 @@ export function createDefaultRegistry(): StageRegistry {
     registry.register(isGateName(name) ? gateStage(name) : placeholderStage(name));
   }
   registry.register(selftestA).register(selftestB).register(selftestC);
-  registry.definePipeline({ name: 'main', stages: MAIN_STAGE_NAMES, completeStatus: 'published' });
+  // Milestone 1: the main pipeline ends at gate.script; approving the script completes the
+  // episode. Later milestones extend it with the reserved stages.
+  registry.definePipeline({ name: 'main', stages: BUILT_STAGE_NAMES, completeStatus: 'completed' });
   registry.definePipeline({
     name: 'selftest',
     stages: SELFTEST_STAGE_NAMES,

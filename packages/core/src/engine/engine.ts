@@ -10,7 +10,7 @@ import { type Storage, getJson, putJson, storageKeys } from '@tbbe/storage';
 import { z } from 'zod';
 import { budgetedLlm, meteredYouTube } from '../budget/budgeted';
 import { BudgetGuard } from '../budget/guard';
-import { BudgetExceededError, NotImplementedError, describeError, isRetryable } from '../errors';
+import { BudgetExceededError, describeError, isRetryable } from '../errors';
 import type { Logger } from '../logger';
 import type { Providers } from '../providers/types';
 import { type StageName, gateKey } from '../stages/names';
@@ -472,21 +472,25 @@ export class PipelineEngine {
     throw new StageFailure(error, retryable, final);
   }
 
-  /** Records a human decision at a gate. Approval passes the gate's input through. */
+  /**
+   * Records a human decision at a gate.
+   * - approved: the gate's output is `decide(input, payload)` (default: its input), its
+   *   `onDecision` hook runs, and the walk continues past the gate.
+   * - changes_requested: the notes are recorded and the episode re-walks. Stages whose input
+   *   includes requested changes (script.revise) get a new key and run again; the episode stops
+   *   at the gate once more.
+   * - rejected: the episode ends as rejected.
+   */
   async decideGate(params: {
     episodeId: string;
     gate: string;
     decision: 'approved' | 'rejected' | 'changes_requested';
     notes?: string;
+    payload?: unknown;
   }): Promise<AdvanceResult | null> {
     const { db, storage, registry } = this.deps;
     const stage = registry.get(params.gate);
     if (!stage.isGate) throw new Error(`${params.gate} is not a gate`);
-    if (params.decision === 'changes_requested') {
-      throw new NotImplementedError(
-        'Requesting changes routes back to script.revise, which arrives in milestone 1.',
-      );
-    }
     const run = await db.stageRun.findFirst({
       where: { episodeId: params.episodeId, stage: params.gate, status: 'awaiting_approval' },
       orderBy: { createdAt: 'desc' },
@@ -494,48 +498,68 @@ export class PipelineEngine {
     if (!run?.inputRef) throw new Error(`${params.gate} is not awaiting approval`);
     const gate = gateKey(params.gate) as ApprovalGate;
     const now = new Date();
-    if (params.decision === 'rejected') {
+    const input = stage.inputSchema.parse(await getJson(storage, run.inputRef, z.unknown()));
+    const approval = (decision: 'approved' | 'rejected' | 'changes_requested') =>
+      db.approval.create({
+        data: {
+          episodeId: params.episodeId,
+          gate,
+          decision,
+          notes: params.notes ?? null,
+          stageRunId: run.id,
+        },
+      });
+
+    if (params.decision !== 'approved') {
+      if (params.decision === 'changes_requested' && !params.notes?.trim()) {
+        throw new Error('Requesting changes needs notes saying what to change');
+      }
       await db.$transaction([
         db.stageRun.update({
           where: { id: run.id },
           data: { status: 'canceled', finishedAt: now },
         }),
-        db.approval.create({
-          data: {
-            episodeId: params.episodeId,
-            gate,
-            decision: 'rejected',
-            notes: params.notes ?? null,
-            stageRunId: run.id,
-          },
-        }),
-        db.episode.update({ where: { id: params.episodeId }, data: { status: 'rejected' } }),
+        approval(params.decision),
+        ...(params.decision === 'rejected'
+          ? [db.episode.update({ where: { id: params.episodeId }, data: { status: 'rejected' } })]
+          : []),
       ]);
-      return null;
+      await stage.onDecision?.({
+        db,
+        episodeId: params.episodeId,
+        decision: params.decision,
+        input,
+        output: null,
+        notes: params.notes ?? null,
+      });
+      return params.decision === 'rejected' ? null : this.advance(params.episodeId);
     }
-    const input = await getJson(storage, run.inputRef, z.unknown());
+
+    const output = stage.outputSchema.parse(
+      stage.decide ? stage.decide(input, params.payload) : input,
+    );
     const outputRef = storageKeys.stageRunFile(
       params.episodeId,
       params.gate,
       run.id,
       'output.json',
     );
-    await putJson(storage, outputRef, input);
+    await putJson(storage, outputRef, output);
     await db.$transaction([
       db.stageRun.update({
         where: { id: run.id },
         data: { status: 'succeeded', outputRef, finishedAt: now },
       }),
-      db.approval.create({
-        data: {
-          episodeId: params.episodeId,
-          gate,
-          decision: 'approved',
-          notes: params.notes ?? null,
-          stageRunId: run.id,
-        },
-      }),
+      approval('approved'),
     ]);
+    await stage.onDecision?.({
+      db,
+      episodeId: params.episodeId,
+      decision: 'approved',
+      input,
+      output,
+      notes: params.notes ?? null,
+    });
     const episode = await db.episode.findUniqueOrThrow({ where: { id: params.episodeId } });
     const index = registry.pipeline(episode.pipeline).stages.indexOf(params.gate as StageName);
     return this.advance(params.episodeId, { recordReuseFrom: index + 1, force: true });

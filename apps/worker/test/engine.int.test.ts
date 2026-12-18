@@ -75,6 +75,53 @@ function testRegistry(): StageRegistry {
   return registry;
 }
 
+/** A gate whose approval payload picks one option, and a stage that reads requested changes. */
+function gateRegistry(): StageRegistry {
+  const registry = testRegistry();
+  registry.replace(
+    defineStage({
+      name: 'gate.topic',
+      version: 1,
+      milestone: 1,
+      isGate: true,
+      inputSchema: aOut,
+      outputSchema: z.object({ picked: z.string() }),
+      decide: (_input, payload) => ({ picked: z.object({ pick: z.string() }).parse(payload).pick }),
+      run: () => Promise.reject(new Error('gate')),
+    }),
+  );
+  registry.replace(
+    defineStage({
+      name: 'selftest.b',
+      version: 1,
+      milestone: 0,
+      inputSchema: z.object({ from: z.unknown(), notes: z.array(z.string()) }),
+      outputSchema: z.object({ appliedNotes: z.array(z.string()) }),
+      resolveInput: async (ctx) => ({
+        from: ctx.outputs.get(ctx.previousStage!),
+        notes: (
+          await ctx.db.approval.findMany({
+            where: { episodeId: ctx.episode.id, gate: 'script', decision: 'changes_requested' },
+            orderBy: { decidedAt: 'asc' },
+          })
+        ).map((a) => a.notes ?? ''),
+      }),
+      run: async (ctx) => ({ appliedNotes: ctx.input.notes }),
+    }),
+  );
+  registry.definePipeline({
+    name: 'pick-test',
+    stages: ['selftest.a', 'gate.topic', 'selftest.c'],
+    completeStatus: 'completed',
+  });
+  registry.definePipeline({
+    name: 'revise-test',
+    stages: ['selftest.a', 'selftest.b', 'gate.script'],
+    completeStatus: 'completed',
+  });
+  return registry;
+}
+
 function testEnv(dataDir: string) {
   return parseEnv({
     ...process.env,
@@ -200,6 +247,90 @@ describe('engine with a test registry', () => {
     const gap2 = runs[2]!.startedAt!.getTime() - runs[1]!.finishedAt!.getTime();
     expect(gap1).toBeGreaterThanOrEqual(40);
     expect(gap2).toBeGreaterThanOrEqual(90);
+  });
+});
+
+describe('gate decisions', () => {
+  let dataDir: string;
+  let orchestrator: Orchestrator;
+  let worker: Worker;
+
+  beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(os.tmpdir(), 'tbbe-int-'));
+    orchestrator = createOrchestrator(testEnv(dataDir), {
+      registry: gateRegistry(),
+      logger: createLogger({ level: 'silent' }),
+    });
+    worker = startWorker(orchestrator);
+    await worker.waitUntilReady();
+  });
+
+  afterAll(async () => {
+    await worker.close();
+    await orchestrator.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  it("an approval's payload becomes the gate's output", async () => {
+    const { engine, db } = orchestrator;
+    const episode = await engine.createEpisode({
+      slug: slug('pick'),
+      workingTitle: 'Pick',
+      pipeline: 'pick-test',
+    });
+    await engine.startEpisode(episode.id);
+    await waitForStatus(db, episode.id, 'awaiting_topic_approval');
+    await engine.decideGate({
+      episodeId: episode.id,
+      gate: 'gate.topic',
+      decision: 'approved',
+      payload: { pick: 'netflix-dvd' },
+    });
+    await waitForStatus(db, episode.id, 'completed');
+    const [c] = await executions(db, episode.id, 'selftest.c');
+    const output = JSON.parse((await orchestrator.storage.get(c!.outputRef!)).toString());
+    expect(output).toEqual({ sawInput: { picked: 'netflix-dvd' } });
+  });
+
+  it('requesting changes re-runs only the stage that reads them, then stops at the gate again', async () => {
+    const { engine, db } = orchestrator;
+    const episode = await engine.createEpisode({
+      slug: slug('revise'),
+      workingTitle: 'Revise',
+      pipeline: 'revise-test',
+    });
+    await engine.startEpisode(episode.id);
+    await waitForStatus(db, episode.id, 'awaiting_script_approval');
+    await expect(
+      engine.decideGate({
+        episodeId: episode.id,
+        gate: 'gate.script',
+        decision: 'changes_requested',
+      }),
+    ).rejects.toThrow(/notes/);
+
+    await engine.decideGate({
+      episodeId: episode.id,
+      gate: 'gate.script',
+      decision: 'changes_requested',
+      notes: 'Shorter cold open',
+    });
+    await waitFor('selftest.b to run again', async () =>
+      (await executions(db, episode.id, 'selftest.b')).length === 2 ? true : null,
+    );
+    await waitForStatus(db, episode.id, 'awaiting_script_approval');
+    expect(await executions(db, episode.id, 'selftest.a')).toHaveLength(1);
+    const b = await executions(db, episode.id, 'selftest.b');
+    const output = JSON.parse((await orchestrator.storage.get(b[1]!.outputRef!)).toString());
+    expect(output).toEqual({ appliedNotes: ['Shorter cold open'] });
+
+    await engine.decideGate({ episodeId: episode.id, gate: 'gate.script', decision: 'approved' });
+    await waitForStatus(db, episode.id, 'completed');
+    const approvals = await db.approval.findMany({
+      where: { episodeId: episode.id },
+      orderBy: { decidedAt: 'asc' },
+    });
+    expect(approvals.map((a) => a.decision)).toEqual(['changes_requested', 'approved']);
   });
 });
 

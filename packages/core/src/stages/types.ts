@@ -92,6 +92,20 @@ export interface StageDefinition<I = unknown, O = unknown> {
   /** Gathers the stage's input. Default: the previous stage's output, or the episode params. */
   resolveInput(ctx: ResolveInputContext): unknown;
   run(ctx: StageContext<I>): Promise<O>;
+  /** Gates only: turns an approval's payload (e.g. the picked topic) into the gate's output. */
+  decide?(input: I, payload: unknown): O;
+  /** Gates only: side effects of a decision (e.g. updating the episode with the pick). */
+  onDecision?(args: GateDecision<I, O>): Promise<void>;
+}
+
+export interface GateDecision<I, O> {
+  db: Db;
+  episodeId: string;
+  decision: 'approved' | 'rejected' | 'changes_requested';
+  input: I;
+  /** The gate's output on approval, else null. */
+  output: O | null;
+  notes: string | null;
 }
 
 export type AnyStage = StageDefinition<unknown, unknown>;

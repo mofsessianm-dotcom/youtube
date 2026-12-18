@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { NotImplementedError } from '../src/errors';
 import { createDefaultRegistry } from '../src/stages/catalog';
-import { ALL_STAGE_NAMES, MAIN_STAGE_NAMES } from '../src/stages/names';
+import { ALL_STAGE_NAMES, BUILT_STAGE_NAMES } from '../src/stages/names';
 import { StageRegistry } from '../src/stages/registry';
 import { defineStage } from '../src/stages/types';
 
@@ -16,7 +16,9 @@ describe('stage registry', () => {
         .map((s) => s.name)
         .sort(),
     ).toEqual([...ALL_STAGE_NAMES].sort());
-    expect(registry.pipeline('main').stages).toEqual(MAIN_STAGE_NAMES);
+    // Milestone 1 runs the main pipeline up to gate.script.
+    expect(registry.pipeline('main').stages).toEqual(BUILT_STAGE_NAMES);
+    expect(registry.pipeline('main').completeStatus).toBe('completed');
     expect(registry.pipeline('selftest').stages).toEqual([
       'selftest.a',
       'selftest.b',
