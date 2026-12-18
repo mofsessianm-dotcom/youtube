@@ -6,6 +6,9 @@ import path from 'node:path';
  * .env: those point at development data. TEST_* (from .env or the environment) or these
  * defaults are used instead.
  */
+/** Storage root shared by the two gate suites (the web gate reads what the engine gate wrote). */
+export const GATE_DATA_DIR = './data/test-gate';
+
 export function testInfraEnv(): Record<string, string> {
   const rootEnv = path.resolve(import.meta.dirname, '../../.env');
   if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);

@@ -1,5 +1,5 @@
 import { configDefaults, defineConfig } from 'vitest/config';
-import { testInfraEnv } from './test/setup/test-env';
+import { GATE_DATA_DIR, testInfraEnv } from './test/setup/test-env.ts';
 
 // Integration and gate suites never touch development data: see test/setup/test-env.ts.
 const infraEnv = testInfraEnv();
@@ -35,7 +35,7 @@ export default defineConfig({
           name: 'gate-engine',
           include: ['apps/worker/test/**/*.gate.test.ts'],
           globalSetup: ['test/setup/reset-test-infra.ts'],
-          env: infraEnv,
+          env: { ...infraEnv, DATA_DIR: GATE_DATA_DIR },
           fileParallelism: false,
           testTimeout: 180_000,
           hookTimeout: 180_000,
@@ -45,7 +45,7 @@ export default defineConfig({
         test: {
           name: 'gate-web',
           include: ['apps/web/test/**/*.gate.test.ts'],
-          env: infraEnv,
+          env: { ...infraEnv, DATA_DIR: GATE_DATA_DIR },
           fileParallelism: false,
           testTimeout: 300_000,
           hookTimeout: 300_000,
