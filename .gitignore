@@ -1,0 +1,20 @@
+node_modules/
+.pnpm-store/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local file storage (stage outputs, source snapshots, media)
+data/
+.test-data/
+
+# Logs and OS files
+*.log
+.DS_Store
+coverage/

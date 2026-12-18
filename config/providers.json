@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-18",
+  "anthropic": {
+    "webSearchToolType": "web_search_20260318",
+    "webFetchToolType": "web_fetch_20260318",
+    "docs": [
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool"
+    ]
+  },
+  "models": {
+    "default": "claude-sonnet-5-5",
+    "topic.discover": "claude-sonnet-5-5",
+    "topic.score": "claude-haiku-5-5",
+    "research.plan": "claude-sonnet-5-5",
+    "research.collect": "claude-sonnet-5-5",
+    "script.draft": "claude-opus-5-5",
+    "script.factcheck": "claude-sonnet-5-5",
+    "script.revise": "claude-opus-5-5"
+  },
+  "retries": {
+    "attempts": 3,
+    "baseDelayMs": 2000
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "1": {
+      "description": "Primary sources: filings, court records, official data, the company's own statements",
+      "kinds": ["sec_filing", "court_record", "official_data", "company_statement"],
+      "mayBack": ["number", "date", "name", "allegation", "quote", "general"]
+    },
+    "2": {
+      "description": "Established news outlets and trade press",
+      "kinds": ["news", "trade_press"],
+      "mayBack": ["number", "date", "name", "allegation", "quote", "general"]
+    },
+    "3": {
+      "description": "Everything else: colour only, never numbers, dates or allegations",
+      "kinds": ["other"],
+      "mayBack": ["general"]
+    }
+  },
+  "navigationOnly": ["wikipedia.org"],
+  "allegations": {
+    "requiredSources": 2,
+    "mustBeIndependentPublishers": true,
+    "atLeastOneTierAtOrAbove": 2
+  },
+  "targets": {
+    "minSources": 8,
+    "minTier1ForPublicCompany": 3
+  }
+}

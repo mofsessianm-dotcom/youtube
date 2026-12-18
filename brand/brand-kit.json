@@ -1,0 +1,31 @@
+{
+  "channelName": "The Business Behind Everything",
+  "colors": {
+    "background": "#0E1116",
+    "surface": "#171B22",
+    "text": "#F2F4F7",
+    "mutedText": "#9AA3AF",
+    "accent": "#F5B700",
+    "positive": "#3FB68B",
+    "negative": "#E5484D",
+    "chartSeries": ["#F5B700", "#7AA2F7", "#3FB68B", "#E5484D", "#B48EAD"]
+  },
+  "fonts": {
+    "heading": "Inter Tight",
+    "body": "Inter",
+    "numbers": "JetBrains Mono"
+  },
+  "narrator": {
+    "provider": "elevenlabs",
+    "voiceId": "TO_BE_CHOSEN",
+    "notes": "Pick one voice before episode 1 and never switch it."
+  },
+  "charts": {
+    "style": "flat, dark background, one accent colour for the series the narration is about, others muted",
+    "numberFormat": "rounded for the ear, e.g. $4.1B"
+  },
+  "imageStyle": {
+    "prompt": "editorial illustration, muted palette with amber accent, clean shapes, no text, no logos, no real people's likenesses",
+    "aspectRatio": "16:9"
+  }
+}
