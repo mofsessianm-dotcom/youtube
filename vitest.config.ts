@@ -1,17 +1,8 @@
-import { existsSync } from 'node:fs';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { testInfraEnv } from './test/setup/test-env';
 
-// Test suites never touch development data: integration and gate tests use their own
-// database and Redis db, taken from TEST_* (in .env or the environment) or these defaults.
-if (existsSync('.env')) process.loadEnvFile('.env');
-const infraEnv = {
-  NODE_ENV: 'test',
-  PROVIDERS: 'mock',
-  DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgresql://tbbe:tbbe@127.0.0.1:5432/tbbe_test',
-  REDIS_URL: process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6379/15',
-  QUEUE_PREFIX: 'tbbe-test',
-  LOG_LEVEL: process.env.TEST_LOG_LEVEL ?? 'warn',
-};
+// Integration and gate suites never touch development data: see test/setup/test-env.ts.
+const infraEnv = testInfraEnv();
 
 export default defineConfig({
   test: {

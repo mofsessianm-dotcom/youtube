@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { Redis } from 'ioredis';
 import pg from 'pg';
+import { testInfraEnv } from './test-env';
 
 export function assertTestInfra(databaseUrl: string, redisUrl: string): void {
   const dbName = new URL(databaseUrl).pathname.replace(/^\//, '');
@@ -20,9 +21,12 @@ export function assertTestInfra(databaseUrl: string, redisUrl: string): void {
 }
 
 export default async function setup(): Promise<void> {
-  const databaseUrl = process.env.DATABASE_URL;
-  const redisUrl = process.env.REDIS_URL;
-  if (!databaseUrl || !redisUrl) throw new Error('DATABASE_URL and REDIS_URL must be set');
+  // Global setup runs in vitest's main process, where DATABASE_URL may be the development
+  // database: always take the test URLs.
+  const { DATABASE_URL: databaseUrl, REDIS_URL: redisUrl } = testInfraEnv() as {
+    DATABASE_URL: string;
+    REDIS_URL: string;
+  };
   assertTestInfra(databaseUrl, redisUrl);
 
   const client = new pg.Client({ connectionString: databaseUrl });

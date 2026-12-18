@@ -1,0 +1,34 @@
+{
+  "channelName": "The Business Behind Everything",
+  "colours": {
+    "primary": "#0F172A",
+    "secondary": "#334155",
+    "accent": "#F59E0B",
+    "background": "#0B1120",
+    "text": "#F8FAFC",
+    "positive": "#22C55E",
+    "negative": "#EF4444"
+  },
+  "fonts": {
+    "heading": "Inter",
+    "body": "Inter",
+    "numbers": "JetBrains Mono"
+  },
+  "narratorVoiceId": null,
+  "chartStyle": {
+    "palette": ["#F59E0B", "#38BDF8", "#A78BFA", "#22C55E", "#F472B6"],
+    "gridlines": false,
+    "animateInMs": 800,
+    "numberFormat": "short"
+  },
+  "imageStyle": {
+    "description": "Placeholder: clean editorial documentary look, real documents and data first.",
+    "aiImagesEnabled": false
+  },
+  "logo": null,
+  "lowerThird": {
+    "background": "#0F172A",
+    "text": "#F8FAFC",
+    "font": "Inter"
+  }
+}
