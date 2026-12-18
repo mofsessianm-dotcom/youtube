@@ -34,6 +34,26 @@ export class PricingError extends Error {
   override name = 'PricingError';
 }
 
+/** A provider's daily quota is used up (e.g. YouTube). Not retryable today; resume after the reset. */
+export class QuotaExhaustedError extends Error {
+  override name = 'QuotaExhaustedError';
+}
+
+/**
+ * Attached to an error thrown after a provider call that was billed anyway (a refusal after
+ * output, or a response cut off at max_tokens), so the budget guard can record the spend.
+ */
+export function attachBilledResult<E extends Error>(error: E, billed: unknown): E {
+  (error as E & { billedResult?: unknown }).billedResult = billed;
+  return error;
+}
+
+export function billedResultOf(error: unknown): unknown {
+  return typeof error === 'object' && error !== null && 'billedResult' in error
+    ? (error as { billedResult: unknown }).billedResult
+    : undefined;
+}
+
 export interface BudgetExceededDetails {
   episodeId: string;
   capUsd: string;
@@ -89,7 +109,8 @@ export function isRetryable(error: unknown, depth = 0): boolean {
     error instanceof BudgetExceededError ||
     error instanceof NotImplementedError ||
     error instanceof PricingError ||
-    error instanceof RefusalError
+    error instanceof RefusalError ||
+    error instanceof QuotaExhaustedError
   ) {
     return false;
   }

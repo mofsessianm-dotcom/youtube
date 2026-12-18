@@ -43,7 +43,12 @@ export function createOrchestrator(
   const db = createDb(env.DATABASE_URL);
   const storage = new LocalStorage(resolveFromRoot(env.DATA_DIR));
   const registry = options.registry ?? createDefaultRegistry();
-  const providers = options.providers ?? createProviders(env);
+  const config = loadEngineConfig(MAX_ATTEMPTS);
+  const providers =
+    options.providers ??
+    createProviders(env, {
+      fallbackModels: config.models.fallbacks.enabled ? Object.keys(config.pricing.fallbacks) : [],
+    });
   const queue = createStageQueueClient(env);
   const engine = new PipelineEngine({
     db,
@@ -55,7 +60,7 @@ export function createOrchestrator(
       backoffMs: env.RETRY_BASE_DELAY_MS,
     }),
     logger,
-    config: loadEngineConfig(MAX_ATTEMPTS),
+    config,
   });
   return {
     env,

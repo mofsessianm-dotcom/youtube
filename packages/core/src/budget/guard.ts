@@ -116,6 +116,15 @@ export class BudgetGuard {
     return result.count;
   }
 
+  /** Total quantity recorded today (since `since`) for a cost unit, across all episodes. */
+  async unitTotalSince(unit: string, since: Date): Promise<number> {
+    const result = await this.db.costEntry.aggregate({
+      where: { unit, createdAt: { gte: since } },
+      _sum: { quantity: true },
+    });
+    return result._sum.quantity?.toNumber() ?? 0;
+  }
+
   async summary(episodeId: string): Promise<BudgetSummary> {
     const [episode, spent, held] = await Promise.all([
       this.db.episode.findUniqueOrThrow({ where: { id: episodeId }, select: { costCapUsd: true } }),

@@ -1,0 +1,450 @@
+{
+  "cik": 1065280,
+  "entityName": "Netflix, Inc.",
+  "facts": {
+    "us-gaap": {
+      "Revenues": {
+        "label": "Revenues",
+        "description": "Amount of revenue recognized from goods sold, services rendered, insurance premiums, or other activities that constitute an earning process. Includes, but is not limited to, investment and interest income before deduction of interest expense when recognized as a component of revenue, and sales and trading gain (loss).",
+        "units": {
+          "USD": [
+            {
+              "start": "2025-04-01",
+              "end": "2025-06-30",
+              "val": 11079166000,
+              "accn": "0001065280-25-000323",
+              "fy": 2025,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2025-07-18"
+            },
+            {
+              "start": "2025-04-01",
+              "end": "2025-06-30",
+              "val": 11079166000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2025Q2"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 33132274000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 33132274000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 11510307000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 11510307000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2025Q3"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "val": 45183036000,
+              "accn": "0001065280-26-000034",
+              "fy": 2025,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2026-01-23",
+              "frame": "CY2025"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-03-31",
+              "val": 12249757000,
+              "accn": "0001065280-26-000138",
+              "fy": 2026,
+              "fp": "Q1",
+              "form": "10-Q",
+              "filed": "2026-04-17",
+              "frame": "CY2026Q1"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "val": 24809695000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17"
+            },
+            {
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "val": 12559938000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2026Q2"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "val": 37683871000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "val": 12874176000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2026Q3"
+            }
+          ]
+        }
+      },
+      "NetIncomeLoss": {
+        "label": "Net Income (Loss) Attributable to Parent",
+        "description": "The portion of profit or loss for the period, net of income taxes, which is attributable to the parent.",
+        "units": {
+          "USD": [
+            {
+              "start": "2025-04-01",
+              "end": "2025-06-30",
+              "val": 3125413000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2025Q2"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 8562680000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 8562680000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 2546916000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 2546916000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2025Q3"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "val": 10981201000,
+              "accn": "0001065280-26-000034",
+              "fy": 2025,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2026-01-23"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "val": 10981000000,
+              "accn": "0001193125-26-159286",
+              "fy": null,
+              "fp": null,
+              "form": "DEF 14A",
+              "filed": "2026-04-16",
+              "frame": "CY2025"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-03-31",
+              "val": 5282791000,
+              "accn": "0001065280-26-000138",
+              "fy": 2026,
+              "fp": "Q1",
+              "form": "10-Q",
+              "filed": "2026-04-17",
+              "frame": "CY2026Q1"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "val": 8684205000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17"
+            },
+            {
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "val": 3401414000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2026Q2"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "val": 12348132000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "val": 3663927000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2026Q3"
+            }
+          ]
+        }
+      },
+      "OperatingIncomeLoss": {
+        "label": "Operating Income (Loss)",
+        "description": "The net result for the period of deducting operating expenses from operating revenues.",
+        "units": {
+          "USD": [
+            {
+              "start": "2025-04-01",
+              "end": "2025-06-30",
+              "val": 3774694000,
+              "accn": "0001065280-25-000323",
+              "fy": 2025,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2025-07-18"
+            },
+            {
+              "start": "2025-04-01",
+              "end": "2025-06-30",
+              "val": 3774694000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2025Q2"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 10369940000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "val": 10369940000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 3248247000,
+              "accn": "0001065280-25-000406",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-10-22"
+            },
+            {
+              "start": "2025-07-01",
+              "end": "2025-09-30",
+              "val": 3248247000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2025Q3"
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "val": 13326603000,
+              "accn": "0001065280-26-000034",
+              "fy": 2025,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2026-01-23",
+              "frame": "CY2025"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-03-31",
+              "val": 3956997000,
+              "accn": "0001065280-26-000138",
+              "fy": 2026,
+              "fp": "Q1",
+              "form": "10-Q",
+              "filed": "2026-04-17",
+              "frame": "CY2026Q1"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "val": 8149607000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17"
+            },
+            {
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "val": 4192610000,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2026Q2"
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "val": 12608207000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21"
+            },
+            {
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "val": 4458600000,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2026Q3"
+            }
+          ]
+        }
+      }
+    },
+    "dei": {
+      "EntityCommonStockSharesOutstanding": {
+        "label": "Entity Common Stock, Shares Outstanding",
+        "description": "Indicate number of shares or other units outstanding of each of registrant's classes of capital or common stock or other ownership interests, if and as stated on cover of related periodic report. Where multiple classes or units exist define each class/interest by adding class of stock items such as Common Class A [Member], Common Class B [Member] or Partnership Interest [Member] onto the Instrument [Domain] of the Entity Listings, Instrument.",
+        "units": {
+          "shares": [
+            {
+              "end": "2026-03-31",
+              "val": 4212794271,
+              "accn": "0001065280-26-000138",
+              "fy": 2026,
+              "fp": "Q1",
+              "form": "10-Q",
+              "filed": "2026-04-17",
+              "frame": "CY2026Q1I"
+            },
+            {
+              "end": "2026-06-30",
+              "val": 4163939676,
+              "accn": "0001065280-26-000212",
+              "fy": 2026,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2026-07-17",
+              "frame": "CY2026Q2I"
+            },
+            {
+              "end": "2026-09-30",
+              "val": 4106325903,
+              "accn": "0001065280-26-000291",
+              "fy": 2026,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2026-10-21",
+              "frame": "CY2026Q3I"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

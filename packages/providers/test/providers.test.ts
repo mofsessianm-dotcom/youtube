@@ -1,15 +1,18 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { NotImplementedError, loadPricing, priceLlmUsage, sumUsd } from '@tbbe/core';
+import { loadPricing, priceLlmUsage, sumUsd } from '@tbbe/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  AnthropicProvider,
   createProviders,
   FixtureMissingError,
   FixtureStore,
   MockLlmProvider,
   redactSecrets,
+  SecEdgarProvider,
+  YouTubeDataApiProvider,
 } from '../src/index';
 
 const base = {
@@ -26,17 +29,40 @@ describe('provider factory', () => {
     expect(providers.edgar.name).toBe('mock-edgar');
   });
 
-  it('live adapters fail fast until milestone 1', async () => {
+  it('live mode builds the live adapters (constructed only: tests never call live APIs)', () => {
     const providers = createProviders({
       PROVIDERS: 'live',
       ANTHROPIC_API_KEY: 'k',
       YOUTUBE_API_KEY: 'k',
       SEC_USER_AGENT: 'TBBE a@b.co',
     });
-    await expect(
-      providers.llm.complete([], { model: 'm', maxTokens: 1, purpose: 'x' }),
-    ).rejects.toBeInstanceOf(NotImplementedError);
-    await expect(providers.edgar.tickerToCik('ACME')).rejects.toThrow(/milestone 1/);
+    expect(providers.llm).toBeInstanceOf(AnthropicProvider);
+    expect(providers.youtube).toBeInstanceOf(YouTubeDataApiProvider);
+    expect(providers.edgar).toBeInstanceOf(SecEdgarProvider);
+  });
+
+  it('in replay mode a live adapter answers only from fixtures, never the network', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'tbbe-replay-'));
+    try {
+      const providers = createProviders({
+        PROVIDERS: 'live',
+        ANTHROPIC_API_KEY: 'k',
+        YOUTUBE_API_KEY: 'k',
+        SEC_USER_AGENT: 'TBBE a@b.co',
+        FIXTURES: 'replay',
+        FIXTURES_DIR: dir,
+      });
+      await expect(
+        providers.llm.complete([{ role: 'user', content: 'hi' }], {
+          model: 'claude-haiku-5-5',
+          maxTokens: 10,
+          purpose: 'x',
+        }),
+      ).rejects.toBeInstanceOf(FixtureMissingError);
+      await expect(providers.edgar.tickerToCik('NFLX')).rejects.toBeInstanceOf(FixtureMissingError);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 
