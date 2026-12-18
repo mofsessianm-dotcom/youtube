@@ -1,0 +1,39 @@
+{
+  "seedThemes": [
+    "companies that collapsed after one decision",
+    "hidden monopolies in everyday products",
+    "one bet that saved a failing company",
+    "price wars that reshaped an industry",
+    "acquisitions that destroyed the buyer",
+    "products that failed because of a single choice"
+  ],
+  "discovery": { "candidates": 25 },
+  "shortlistSize": 5,
+  "weights": {
+    "demand": 0.35,
+    "gap": 0.2,
+    "sourceability": 0.2,
+    "story": 0.2,
+    "evergreen": 0.05
+  },
+  "dedupe": { "angleOverlapThreshold": 0.5 },
+  "demand": {
+    "searchResults": 15,
+    "topRelevant": 5,
+    "uploadsForMedian": 15,
+    "minViews": 10000,
+    "scoreAtRatio1": 4,
+    "pointsPerDoubling": 2
+  },
+  "gap": {
+    "strongOutlierRatio": 3,
+    "recentMonths": 12,
+    "penaltyPerStrongVideo": 4
+  },
+  "sourceability": {
+    "edgar": { "minScore": 6, "maxScore": 10, "annualReportsForMax": 5 },
+    "web": { "tier1Points": 3, "tier2Points": 1.5 },
+    "searchTopN": 12,
+    "unsearchedScore": 3
+  }
+}

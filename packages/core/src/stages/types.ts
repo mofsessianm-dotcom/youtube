@@ -2,6 +2,7 @@ import type { Db } from '@tbbe/db';
 import type { Storage } from '@tbbe/storage';
 import type { z } from 'zod';
 import type { BrandKit } from '../config/brand-kit';
+import type { ModelsConfig, ScoringConfig, SourcesConfig, WritingConfig } from '../config/m1';
 import type { Pricing } from '../config/pricing';
 import type { runJsonTool } from '../engine/exec';
 import type { Logger } from '../logger';
@@ -14,6 +15,10 @@ export type StageRuntime = 'node' | 'python' | 'remotion' | 'ffmpeg';
 export interface EngineConfig {
   pricing: Pricing;
   brandKit: BrandKit;
+  scoring: ScoringConfig;
+  sources: SourcesConfig;
+  models: ModelsConfig;
+  writing: WritingConfig;
   /** Attempts per stage for retryable errors (the brief fixes this at 3). */
   maxAttempts: number;
 }

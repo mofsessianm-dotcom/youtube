@@ -2,6 +2,7 @@ export * from './budget/budgeted';
 export * from './budget/guard';
 export * from './config/brand-kit';
 export * from './config/load';
+export * from './config/m1';
 export * from './config/pricing';
 export * from './engine/engine';
 export * from './engine/exec';

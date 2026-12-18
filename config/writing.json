@@ -1,0 +1,22 @@
+{
+  "words": { "min": 1500, "max": 1800 },
+  "wordsPerMinute": 150,
+  "coldOpenMaxSeconds": 30,
+  "revealEverySeconds": 90,
+  "beats": ["cold_open", "context", "decision", "consequences", "turn", "meaning"],
+  "bannedPhrases": [
+    "in this video",
+    "in today's video",
+    "let's dive in",
+    "let's dive into",
+    "buckle up",
+    "without further ado",
+    "smash that like button",
+    "don't forget to subscribe",
+    "it's worth noting",
+    "at the end of the day",
+    "little did they know",
+    "game-changer",
+    "the rest is history"
+  ]
+}

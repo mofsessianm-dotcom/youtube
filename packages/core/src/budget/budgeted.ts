@@ -4,7 +4,7 @@ import {
   type CostLine,
   estimateLlmCostUsd,
   type Pricing,
-  priceLlmUsage,
+  priceLlmAttempts,
   sumUsd,
 } from '../config/pricing';
 import type { Logger } from '../logger';
@@ -43,10 +43,9 @@ export function estimateLlmCall(
   const text = (options.system ?? '') + messages.map((m) => m.content).join('\n');
   const searches = options.webSearch?.maxUses ?? 0;
   const fetches = options.webFetch?.maxUses ?? 0;
+  const perFetch = options.webFetch?.maxContentTokens ?? ESTIMATE_ALLOWANCES.tokensPerWebFetch;
   const promptTokens =
-    approxTokens(text) +
-    searches * ESTIMATE_ALLOWANCES.tokensPerWebSearch +
-    fetches * ESTIMATE_ALLOWANCES.tokensPerWebFetch;
+    approxTokens(text) + searches * ESTIMATE_ALLOWANCES.tokensPerWebSearch + fetches * perFetch;
   return estimateLlmCostUsd(pricing, options.model, {
     promptTokens,
     maxOutputTokens: options.maxTokens,
@@ -86,10 +85,25 @@ async function guardedCall<R>(
   return result;
 }
 
+/** Cost lines for a call: every attempt, at the rates of the model that ran it. */
+export function priceLlmResult(
+  pricing: Pricing,
+  provider: string,
+  result: LlmResult,
+  logger?: Logger,
+): CostLine[] {
+  const attempts = result.attempts?.length
+    ? result.attempts
+    : [{ model: result.model, usage: result.usage }];
+  return priceLlmAttempts(pricing, provider, attempts, (model, pricedAs) =>
+    logger?.warn({ model, pricedAs }, 'model not in pricing.json: priced at the dearest rate'),
+  );
+}
+
 /** An LlmProvider whose every call is charged, then recorded, against the episode's cap. */
 export function budgetedLlm(inner: LlmProvider, scope: BudgetScope): LlmProvider {
   const price = (result: LlmResult) =>
-    priceLlmUsage(scope.pricing, inner.name, result.model, result.usage);
+    priceLlmResult(scope.pricing, inner.name, result, scope.logger);
   return {
     name: inner.name,
     complete(messages, options) {

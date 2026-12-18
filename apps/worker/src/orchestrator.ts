@@ -2,8 +2,7 @@ import {
   createDefaultRegistry,
   type Env,
   type Logger,
-  loadBrandKit,
-  loadPricing,
+  loadEngineConfig,
   loggerFromEnv,
   PipelineEngine,
   type Providers,
@@ -56,7 +55,7 @@ export function createOrchestrator(
       backoffMs: env.RETRY_BASE_DELAY_MS,
     }),
     logger,
-    config: { pricing: loadPricing(), brandKit: loadBrandKit(), maxAttempts: MAX_ATTEMPTS },
+    config: loadEngineConfig(MAX_ATTEMPTS),
   });
   return {
     env,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PricingError } from '../errors';
-import type { LlmUsage } from '../providers/types';
+import type { LlmAttempt, LlmUsage } from '../providers/types';
 import { loadJsonConfig } from './load';
 
 const rate = z.number().nonnegative();
@@ -10,9 +10,12 @@ const llmTierSchema = z.object({
   maxPromptTokens: z.number().int().positive().optional(),
   inputPerMTok: rate,
   outputPerMTok: rate,
-  /** Prompt-caching rates. Left unset until caching is used; pricing cached tokens then fails. */
+  /** Prompt-caching rates. Pricing cached tokens without the matching rate fails. */
   cacheReadPerMTok: rate.optional(),
+  /** 5-minute cache write. */
   cacheWritePerMTok: rate.optional(),
+  /** 1-hour cache write. */
+  cacheWrite1hPerMTok: rate.optional(),
   note: z.string().optional(),
 });
 
@@ -32,6 +35,8 @@ export const pricingSchema = z.object({
         }),
     }),
   ),
+  /** Documented server-side fallback targets per model; estimates assume the dearest of them. */
+  fallbacks: z.record(z.string(), z.array(z.string())).default({}),
   tools: z.object({
     web_search: z.object({ usdPer1000Requests: rate, note: z.string().optional() }),
     web_fetch: z.object({ usdPer1000Requests: rate, note: z.string().optional() }),
@@ -40,6 +45,7 @@ export const pricingSchema = z.object({
     usdPerUnit: rate,
     dailyUnitQuota: z.number().int().positive(),
     dailySearchCalls: z.number().int().positive(),
+    resetTimeZone: z.string().default('America/Los_Angeles'),
     note: z.string().optional(),
   }),
 });
@@ -59,7 +65,9 @@ export interface CostLine {
   usd: number;
 }
 
-function tierFor(pricing: Pricing, model: string, promptTokens: number) {
+type Tier = z.infer<typeof llmTierSchema>;
+
+function tierFor(pricing: Pricing, model: string, promptTokens: number): Tier {
   const entry = pricing.llm[model];
   if (!entry) throw new PricingError(`No price for model "${model}" in config/pricing.json`);
   return (
@@ -68,9 +76,25 @@ function tierFor(pricing: Pricing, model: string, promptTokens: number) {
   );
 }
 
+/** The configured model with the highest input+output rates (used for unknown models). */
+export function dearestModel(pricing: Pricing): string {
+  let best: { model: string; cost: number } | null = null;
+  for (const [model, entry] of Object.entries(pricing.llm)) {
+    for (const tier of entry.tiers) {
+      const cost = tier.inputPerMTok + tier.outputPerMTok;
+      if (!best || cost > best.cost) best = { model, cost };
+    }
+  }
+  if (!best) throw new PricingError('config/pricing.json lists no models');
+  return best.model;
+}
+
 const perMTok = (tokens: number, usdPerMTok: number) => (tokens * usdPerMTok) / 1_000_000;
 
-/** Prices an LLM call from the provider's usage fields. Lines with zero quantity are skipped. */
+/**
+ * Prices one model attempt from the provider's usage fields. Lines with zero quantity are
+ * skipped. Throws PricingError for an unknown model or a cache rate that isn't configured.
+ */
 export function priceLlmUsage(
   pricing: Pricing,
   provider: string,
@@ -79,82 +103,98 @@ export function priceLlmUsage(
 ): CostLine[] {
   const cacheRead = usage.cacheReadInputTokens ?? 0;
   const cacheWrite = usage.cacheCreationInputTokens ?? 0;
-  const tier = tierFor(pricing, model, usage.inputTokens + cacheRead + cacheWrite);
+  const cacheWrite1h = usage.cacheCreation1hInputTokens ?? 0;
+  const tier = tierFor(pricing, model, usage.inputTokens + cacheRead + cacheWrite + cacheWrite1h);
+  const line = (unit: string, quantity: number, usd: number): CostLine => ({
+    provider,
+    model,
+    unit,
+    quantity,
+    usd,
+  });
+  const needRate = (value: number | undefined, what: string): number => {
+    if (value === undefined) {
+      throw new PricingError(`No ${what} price for "${model}" in config/pricing.json`);
+    }
+    return value;
+  };
   const lines: CostLine[] = [
-    {
-      provider,
-      model,
-      unit: 'input_tokens',
-      quantity: usage.inputTokens,
-      usd: perMTok(usage.inputTokens, tier.inputPerMTok),
-    },
-    {
-      provider,
-      model,
-      unit: 'output_tokens',
-      quantity: usage.outputTokens,
-      usd: perMTok(usage.outputTokens, tier.outputPerMTok),
-    },
+    line('input_tokens', usage.inputTokens, perMTok(usage.inputTokens, tier.inputPerMTok)),
+    line('output_tokens', usage.outputTokens, perMTok(usage.outputTokens, tier.outputPerMTok)),
   ];
   if (cacheRead > 0) {
-    if (tier.cacheReadPerMTok === undefined)
-      throw new PricingError(`No cache-read price for "${model}" in config/pricing.json`);
-    lines.push({
-      provider,
-      model,
-      unit: 'cache_read_input_tokens',
-      quantity: cacheRead,
-      usd: perMTok(cacheRead, tier.cacheReadPerMTok),
-    });
+    const r = needRate(tier.cacheReadPerMTok, 'cache-read');
+    lines.push(line('cache_read_input_tokens', cacheRead, perMTok(cacheRead, r)));
   }
   if (cacheWrite > 0) {
-    if (tier.cacheWritePerMTok === undefined)
-      throw new PricingError(`No cache-write price for "${model}" in config/pricing.json`);
-    lines.push({
-      provider,
-      model,
-      unit: 'cache_creation_input_tokens',
-      quantity: cacheWrite,
-      usd: perMTok(cacheWrite, tier.cacheWritePerMTok),
-    });
+    const r = needRate(tier.cacheWritePerMTok, 'cache-write');
+    lines.push(line('cache_creation_input_tokens', cacheWrite, perMTok(cacheWrite, r)));
+  }
+  if (cacheWrite1h > 0) {
+    const r = needRate(tier.cacheWrite1hPerMTok, '1-hour cache-write');
+    lines.push(line('cache_creation_1h_input_tokens', cacheWrite1h, perMTok(cacheWrite1h, r)));
   }
   const searches = usage.webSearchRequests ?? 0;
   if (searches > 0) {
-    lines.push({
-      provider,
-      model,
-      unit: 'web_search_requests',
-      quantity: searches,
-      usd: (searches * pricing.tools.web_search.usdPer1000Requests) / 1000,
-    });
+    const usd = (searches * pricing.tools.web_search.usdPer1000Requests) / 1000;
+    lines.push(line('web_search_requests', searches, usd));
   }
   const fetches = usage.webFetchRequests ?? 0;
   if (fetches > 0) {
-    lines.push({
-      provider,
-      model,
-      unit: 'web_fetch_requests',
-      quantity: fetches,
-      usd: (fetches * pricing.tools.web_fetch.usdPer1000Requests) / 1000,
-    });
+    const usd = (fetches * pricing.tools.web_fetch.usdPer1000Requests) / 1000;
+    lines.push(line('web_fetch_requests', fetches, usd));
   }
   return lines.filter((l) => l.quantity > 0);
 }
 
 /**
+ * Prices every attempt of a call (a refusal fallback bills each attempt at the rates of the
+ * model that ran it). A model missing from pricing.json is priced at the dearest configured
+ * rate, so spend is never under-recorded; `onUnknownModel` reports it.
+ */
+export function priceLlmAttempts(
+  pricing: Pricing,
+  provider: string,
+  attempts: readonly LlmAttempt[],
+  onUnknownModel?: (model: string, pricedAs: string) => void,
+): CostLine[] {
+  return attempts.flatMap((attempt) => {
+    if (pricing.llm[attempt.model]) {
+      return priceLlmUsage(pricing, provider, attempt.model, attempt.usage);
+    }
+    const pricedAs = dearestModel(pricing);
+    onUnknownModel?.(attempt.model, pricedAs);
+    return priceLlmUsage(pricing, provider, pricedAs, attempt.usage).map((l) => ({
+      ...l,
+      model: attempt.model,
+      unit: `${l.unit}@${pricedAs}`,
+    }));
+  });
+}
+
+/**
  * A deliberately high estimate for the budget guard: the prompt at the tier its size falls in,
- * the full max_tokens of output and every allowed web search.
+ * the full max_tokens of output and every allowed web search, at the rates of the model or its
+ * dearest documented fallback.
  */
 export function estimateLlmCostUsd(
   pricing: Pricing,
   model: string,
   request: { promptTokens: number; maxOutputTokens: number; maxWebSearches?: number },
 ): number {
-  const tier = tierFor(pricing, model, request.promptTokens);
+  const candidates = [model, ...(pricing.fallbacks[model] ?? [])].filter((m) => pricing.llm[m]);
+  if (candidates.length === 0) tierFor(pricing, model, 0); // throws the usual PricingError
+  const tokenCost = Math.max(
+    ...candidates.map((m) => {
+      const tier = tierFor(pricing, m, request.promptTokens);
+      return (
+        perMTok(request.promptTokens, tier.inputPerMTok) +
+        perMTok(request.maxOutputTokens, tier.outputPerMTok)
+      );
+    }),
+  );
   return (
-    perMTok(request.promptTokens, tier.inputPerMTok) +
-    perMTok(request.maxOutputTokens, tier.outputPerMTok) +
-    ((request.maxWebSearches ?? 0) * pricing.tools.web_search.usdPer1000Requests) / 1000
+    tokenCost + ((request.maxWebSearches ?? 0) * pricing.tools.web_search.usdPer1000Requests) / 1000
   );
 }
 

@@ -1,4 +1,10 @@
-import type { EdgarCompanyFacts, EdgarProvider, EdgarSubmissions } from '@tbbe/core';
+import type {
+  EdgarCompanyFacts,
+  EdgarCompanyMatch,
+  EdgarFilingText,
+  EdgarProvider,
+  EdgarSubmissions,
+} from '@tbbe/core';
 
 const COMPANIES: Record<string, { cik: string; name: string }> = {
   ACME: { cik: '0000000001', name: 'Acme Widgets Inc (mock)' },
@@ -10,6 +16,26 @@ export class MockEdgarProvider implements EdgarProvider {
 
   async tickerToCik(ticker: string): Promise<string | null> {
     return COMPANIES[ticker.toUpperCase()]?.cik ?? null;
+  }
+
+  async searchCompanies(query: string, limit = 5): Promise<EdgarCompanyMatch[]> {
+    const q = query.toLowerCase();
+    return Object.entries(COMPANIES)
+      .filter(([, c]) => c.name.toLowerCase().includes(q))
+      .slice(0, limit)
+      .map(([ticker, c]) => ({ cik: c.cik, ticker, title: c.name }));
+  }
+
+  async getFilingText(
+    cik: string,
+    accessionNumber: string,
+    primaryDocument: string,
+  ): Promise<EdgarFilingText> {
+    const company = this.find(cik);
+    return {
+      url: `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${accessionNumber.replace(/-/g, '')}/${primaryDocument}`,
+      text: `${company.name} Annual Report on Form 10-K\n\nItem 1A. Risk Factors\n\nOur business depends on a small number of widget suppliers.`,
+    };
   }
 
   async getSubmissions(cik: string): Promise<EdgarSubmissions> {

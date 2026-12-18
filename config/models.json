@@ -1,0 +1,44 @@
+{
+  "note": "Model per stage and purpose. Opus 5.5 drafts and revises, Sonnet 5.5 researches and fact-checks, Haiku 5.5 classifies and fetches. Opus and Sonnet calls opt into server-side refusal fallbacks; Haiku 5.5 has none.",
+  "fallbacks": { "enabled": true },
+  "purposes": {
+    "topic.discover": { "model": "claude-sonnet-5-5", "effort": "medium", "maxTokens": 16000 },
+    "topic.dedupe": { "model": "claude-haiku-5-5", "effort": "low", "maxTokens": 2000 },
+    "topic.relevance": { "model": "claude-haiku-5-5", "effort": "low", "maxTokens": 2000 },
+    "topic.sourceability": {
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "maxTokens": 4000,
+      "webSearchMaxUses": 2
+    },
+    "topic.story": { "model": "claude-sonnet-5-5", "effort": "medium", "maxTokens": 16000 },
+    "research.plan": { "model": "claude-sonnet-5-5", "effort": "high", "maxTokens": 16000 },
+    "research.search": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "maxTokens": 16000,
+      "webSearchMaxUses": 8
+    },
+    "research.fetch": {
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "maxTokens": 1000,
+      "webFetchMaxUses": 1,
+      "maxContentTokens": 25000
+    },
+    "research.extract": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "maxTokens": 8000,
+      "concurrency": 4
+    },
+    "script.draft": { "model": "claude-opus-5-5", "effort": "high", "maxTokens": 48000 },
+    "script.factcheck": {
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "maxTokens": 8000,
+      "concurrency": 5
+    },
+    "script.revise": { "model": "claude-opus-5-5", "effort": "medium", "maxTokens": 48000 }
+  }
+}

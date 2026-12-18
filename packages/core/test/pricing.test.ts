@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { estimateLlmCall } from '../src/budget/budgeted';
 import { loadBrandKit } from '../src/config/brand-kit';
-import { estimateLlmCostUsd, loadPricing, priceLlmUsage, sumUsd } from '../src/config/pricing';
+import {
+  dearestModel,
+  estimateLlmCostUsd,
+  loadPricing,
+  priceLlmAttempts,
+  priceLlmUsage,
+  sumUsd,
+} from '../src/config/pricing';
 import { PricingError } from '../src/errors';
 
 const pricing = loadPricing();
@@ -62,13 +69,49 @@ describe('cost from usage', () => {
     expect(() => priceLlmUsage(pricing, 'p', 'gpt-9', { inputTokens: 1, outputTokens: 1 })).toThrow(
       PricingError,
     );
-    expect(() =>
-      priceLlmUsage(pricing, 'p', 'claude-opus-5-5', {
-        inputTokens: 1,
-        outputTokens: 1,
-        cacheReadInputTokens: 5,
-      }),
-    ).toThrow(/cache-read/);
+  });
+
+  it('prices cache reads and both cache-write durations from the configured rates', () => {
+    const lines = priceLlmUsage(pricing, 'p', 'claude-opus-5-5', {
+      inputTokens: 0,
+      outputTokens: 0,
+      cacheReadInputTokens: 1_000_000,
+      cacheCreationInputTokens: 1_000_000,
+      cacheCreation1hInputTokens: 1_000_000,
+    });
+    expect(lines.map((l) => [l.unit, l.usd])).toEqual([
+      ['cache_read_input_tokens', 0.2],
+      ['cache_creation_input_tokens', 5],
+      ['cache_creation_1h_input_tokens', 8],
+    ]);
+  });
+
+  it('prices each fallback attempt at the rates of the model that ran it', () => {
+    const lines = priceLlmAttempts(pricing, 'anthropic', [
+      { model: 'claude-opus-5-5', usage: { inputTokens: 1_000_000, outputTokens: 0 } },
+      { model: 'claude-opus-4-8', usage: { inputTokens: 1_000_000, outputTokens: 0 } },
+    ]);
+    expect(lines.map((l) => [l.model, l.usd])).toEqual([
+      ['claude-opus-5-5', 4],
+      ['claude-opus-4-8', 5],
+    ]);
+  });
+
+  it('prices an unknown fallback model at the dearest configured rate and reports it', () => {
+    const seen: string[] = [];
+    const lines = priceLlmAttempts(
+      pricing,
+      'anthropic',
+      [{ model: 'claude-future-9', usage: { inputTokens: 1_000_000, outputTokens: 0 } }],
+      (model, pricedAs) => seen.push(`${model}->${pricedAs}`),
+    );
+    expect(dearestModel(pricing)).toBe('claude-opus-5');
+    expect(seen).toEqual(['claude-future-9->claude-opus-5']);
+    expect(lines[0]).toMatchObject({
+      model: 'claude-future-9',
+      usd: 5,
+      unit: 'input_tokens@claude-opus-5',
+    });
   });
 
   it('estimates the worst case: prompt, full max_tokens, every allowed search', () => {
@@ -78,7 +121,7 @@ describe('cost from usage', () => {
         maxOutputTokens: 4_000,
         maxWebSearches: 5,
       }),
-    ).toBeCloseTo(0.04 + 0.08 + 0.05, 10);
+    ).toBeCloseTo(0.05 + 0.1 + 0.05, 10); // at Opus 4.8 / Opus 5 rates, its dearest fallbacks
   });
 
   it('estimates the selftest call at about two cents (over a $0.01 cap)', () => {

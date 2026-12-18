@@ -47,6 +47,12 @@ export const envSchema = z
     QUEUE_STALLED_INTERVAL_MS: positiveInt(30_000),
     RETRY_BASE_DELAY_MS: positiveInt(5_000),
     WORKER_CONCURRENCY: positiveInt(2),
+    /** Provider record/replay: off (default), replay (tests) or record (calls live APIs). */
+    FIXTURES: z.preprocess(blankToUndefined, z.enum(['off', 'replay', 'record']).default('off')),
+    FIXTURES_DIR: z.preprocess(
+      blankToUndefined,
+      z.string().default('./packages/providers/fixtures'),
+    ),
     DEFAULT_COST_CAP_USD: z.preprocess(blankToUndefined, z.coerce.number().positive().default(10)),
     ANTHROPIC_API_KEY: optionalString,
     YOUTUBE_API_KEY: optionalString,

@@ -29,6 +29,8 @@ export class SecEdgarProvider implements EdgarProvider {
   readonly name = 'sec-edgar';
   constructor(readonly options: { userAgent: string }) {}
   tickerToCik = later('EDGAR');
+  searchCompanies = later('EDGAR');
   getSubmissions = later('EDGAR');
   getCompanyFacts = later('EDGAR');
+  getFilingText = later('EDGAR');
 }

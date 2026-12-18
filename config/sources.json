@@ -1,0 +1,75 @@
+{
+  "note": "Tier 1: filings, court records, official data, the company's own statements. Tier 2: established news outlets and trade press. Tier 3: everything else; it may add colour but never supports numbers, dates or allegations. Never-cite domains are for navigation only and are never stored as sources.",
+  "tier1": {
+    "secDomains": ["sec.gov"],
+    "courtDomains": [
+      "uscourts.gov",
+      "supremecourt.gov",
+      "courtlistener.com",
+      "justia.com",
+      "casetext.com"
+    ],
+    "officialDomains": [
+      "justice.gov",
+      "ftc.gov",
+      "bls.gov",
+      "census.gov",
+      "bea.gov",
+      "federalreserve.gov",
+      "fda.gov",
+      "faa.gov",
+      "ntsb.gov",
+      "europa.eu",
+      "companieshouse.gov.uk"
+    ],
+    "officialSuffixes": [".gov", ".mil", ".gov.uk", ".gc.ca", ".gov.au", ".europa.eu"]
+  },
+  "tier2": {
+    "newsDomains": [
+      "reuters.com",
+      "apnews.com",
+      "bloomberg.com",
+      "wsj.com",
+      "ft.com",
+      "nytimes.com",
+      "washingtonpost.com",
+      "economist.com",
+      "bbc.com",
+      "bbc.co.uk",
+      "theguardian.com",
+      "cnbc.com",
+      "latimes.com",
+      "npr.org",
+      "propublica.org",
+      "axios.com",
+      "fortune.com",
+      "forbes.com",
+      "theatlantic.com",
+      "newyorker.com",
+      "time.com",
+      "marketwatch.com",
+      "barrons.com",
+      "businessinsider.com"
+    ],
+    "tradePressDomains": [
+      "techcrunch.com",
+      "theverge.com",
+      "arstechnica.com",
+      "wired.com",
+      "adage.com",
+      "supplychaindive.com",
+      "retaildive.com",
+      "fiercepharma.com",
+      "aviationweek.com",
+      "autonews.com",
+      "variety.com",
+      "hollywoodreporter.com",
+      "deadline.com",
+      "theinformation.com",
+      "statnews.com"
+    ]
+  },
+  "neverCite": ["wikipedia.org", "wikiwand.com", "wikimedia.org"],
+  "targets": { "minSources": 8, "minTier1Public": 3 },
+  "limits": { "maxCandidateUrls": 15, "maxSources": 20, "maxExcerptsPerSource": 8 }
+}
