@@ -61,7 +61,7 @@ function Candidate({ episodeId, c }: { episodeId: string; c: ShortlistEntry }) {
           </h3>
           <p className="muted">{c.angle}</p>
         </div>
-        <div className="total" title="Weighted total (0-10)">
+        <div className="candidate-total" title="Weighted total (0-10)">
           {c.total.toFixed(2)}
         </div>
       </header>

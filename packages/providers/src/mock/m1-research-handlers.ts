@@ -137,7 +137,11 @@ const fetchPage: MockLlmHandler = (request) => {
 
 const extract: MockLlmHandler = (request) => {
   const { document } = input<{ document: string }>(request);
-  const sentences = document.match(/[^.!?]+[.!?]+("?)/g)?.map((s) => s.trim()) ?? [];
+  // Sentence ends only: not the point in "$7.1" or the dots in a URL.
+  const sentences = document
+    .split(/(?<=[.!?]"?)\s+(?=["A-Z])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   const passages = sentences
     .filter((s) => s.length >= 20 && !s.startsWith('Mock source page'))
     .slice(0, 4)

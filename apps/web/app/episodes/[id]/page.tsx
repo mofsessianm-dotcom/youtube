@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { AutoRefresh } from '../../../components/auto-refresh';
 import { Badge, SpendBar } from '../../../components/badge';
 import { ResumeForm } from '../../../components/resume-form';
-import { duration, short, time, usd } from '../../../lib/format';
+import { CLAUDE_TARGET_USD, duration, short, time, usd } from '../../../lib/format';
 import { getEpisodeDetail, runState } from '../../../lib/queries';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +12,19 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const detail = await getEpisodeDetail(id);
   if (!detail) notFound();
-  const { episode, timeline, runs, costEntries, approvals, spentUsd, heldUsd, pausedReason } =
-    detail;
+  const {
+    episode,
+    timeline,
+    runs,
+    costEntries,
+    approvals,
+    costs,
+    hasResearch,
+    hasScript,
+    spentUsd,
+    heldUsd,
+    pausedReason,
+  } = detail;
   const runById = new Map(runs.map((r) => [r.id, r]));
 
   return (
@@ -27,6 +38,12 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
         <Badge status={episode.status} /> <code>{episode.slug}</code> · pipeline{' '}
         <code>{episode.pipeline}</code> · created {time(episode.createdAt)}
       </p>
+      {hasResearch || hasScript ? (
+        <p className="row page-links">
+          {hasResearch ? <Link href={`/episodes/${episode.id}/research`}>Research</Link> : null}
+          {hasScript ? <Link href={`/episodes/${episode.id}/script`}>Script</Link> : null}
+        </p>
+      ) : null}
 
       {pausedReason ? (
         <div className="banner banner-warn" role="alert">
@@ -36,6 +53,12 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
       {episode.status === 'awaiting_topic_approval' ? (
         <div className="banner banner-warn">
           The shortlist is ready: <Link href="/topics">pick a topic</Link>.
+        </div>
+      ) : null}
+      {episode.status === 'awaiting_script_approval' ? (
+        <div className="banner banner-warn">
+          The script is ready for review:{' '}
+          <Link href={`/episodes/${episode.id}/script`}>read, edit and approve it</Link>.
         </div>
       ) : null}
       {episode.status === 'paused_budget' || episode.status.endsWith('_failed') ? (
@@ -60,6 +83,43 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
             <span className="muted"> · {usd(heldUsd)} in flight</span>
           ) : null}
         </p>
+        {costs.stages.length > 0 ? (
+          <>
+            <p className="small" data-claude-spend={costs.claudeUsd.toFixed(6)}>
+              Claude spend: <strong>{usd(costs.claudeUsd, 4)}</strong>{' '}
+              <span className={costs.claudeUsd <= CLAUDE_TARGET_USD ? 'muted' : 'form-error'}>
+                (target under {usd(CLAUDE_TARGET_USD, 2)})
+              </span>
+            </p>
+            <table className="stage-costs">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th className="num">Entries</th>
+                  <th className="num">Claude</th>
+                  <th className="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {costs.stages.map((c) => (
+                  <tr key={c.stage} data-stage-cost={c.stage}>
+                    <td>
+                      <code>{c.stage}</code>
+                    </td>
+                    <td className="num">{c.entries}</td>
+                    <td className="num">{usd(c.claudeUsd, 4)}</td>
+                    <td className="num">{usd(c.usd, 4)}</td>
+                  </tr>
+                ))}
+                <tr className="total">
+                  <td colSpan={2}>Total</td>
+                  <td className="num">{usd(costs.claudeUsd, 4)}</td>
+                  <td className="num">{usd(spentUsd, 4)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </>
+        ) : null}
       </section>
 
       <section>

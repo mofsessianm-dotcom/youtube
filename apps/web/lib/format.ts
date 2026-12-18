@@ -23,10 +23,13 @@ export function short(key: string, n = 10): string {
 
 /** Badge colour family for an episode or run status. */
 export function tone(status: string): 'ok' | 'warn' | 'bad' | 'busy' | 'idle' {
-  if (['succeeded', 'completed', 'published', 'reused'].includes(status)) return 'ok';
+  if (['succeeded', 'completed', 'published', 'reused', 'approved'].includes(status)) return 'ok';
   if (status === 'paused_budget' || status.startsWith('awaiting') || status === 'awaiting_approval')
     return 'warn';
   if (status.endsWith('failed') || status === 'rejected' || status === 'canceled') return 'bad';
   if (status.endsWith('running') || status === 'queued') return 'busy';
   return 'idle';
 }
+
+/** BUILD_BRIEF.md's target for one episode's Claude spend (the cap is separate). */
+export const CLAUDE_TARGET_USD = 8;

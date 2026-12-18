@@ -289,7 +289,7 @@ textarea {
   color: var(--muted);
   min-width: 36px;
 }
-.total {
+.candidate-total {
   margin-left: auto;
   font-size: 22px;
   font-weight: 700;
@@ -318,4 +318,182 @@ details summary {
 }
 .shortlist {
   margin-bottom: 28px;
+}
+
+/* ---------- script and research pages ---------- */
+.page-links {
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+.banner-ok {
+  border: 1px solid var(--ok);
+  background: rgba(34, 197, 94, 0.08);
+}
+.banner-busy {
+  border: 1px solid var(--busy);
+  background: rgba(56, 189, 248, 0.08);
+}
+.stage-costs {
+  max-width: 640px;
+}
+.script-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+}
+.claim-panel {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  margin: 0;
+}
+.beat h2 {
+  margin-top: 24px;
+}
+.para {
+  padding: 6px 10px;
+  border-left: 3px solid transparent;
+  margin: 4px 0 10px;
+}
+.para-flagged {
+  border-left-color: var(--bad);
+  background: rgba(239, 68, 68, 0.05);
+}
+.para-text {
+  margin: 2px 0;
+  line-height: 1.65;
+  font-size: 15px;
+}
+.para-edit {
+  width: 100%;
+  line-height: 1.5;
+}
+.claimed {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 0;
+}
+.claimed-ok {
+  background: rgba(34, 197, 94, 0.14);
+}
+.claimed-warn {
+  background: rgba(245, 158, 11, 0.2);
+}
+.claimed-bad {
+  background: rgba(239, 68, 68, 0.25);
+  text-decoration: underline wavy var(--bad);
+}
+.claimed-idle {
+  background: rgba(139, 154, 181, 0.18);
+}
+.claimed-active {
+  outline: 1px solid var(--text);
+}
+.marker {
+  font:
+    600 10px/1 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  vertical-align: super;
+  border: 0;
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: 0 2px;
+  cursor: pointer;
+  color: #0b1120;
+}
+.marker-ok {
+  background: var(--ok);
+}
+.marker-warn {
+  background: var(--warn);
+}
+.marker-bad {
+  background: var(--bad);
+}
+.marker-idle {
+  background: var(--muted);
+}
+.para-meta,
+.para-visual {
+  font-size: 11px;
+}
+.edit-bar {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 8px 0;
+  z-index: 1;
+}
+.claim-edit {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0;
+}
+.claim-detail h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.claim-detail h4 {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin: 12px 0 6px;
+}
+.claim-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.excerpt {
+  margin: 0 0 12px;
+}
+.excerpts blockquote {
+  margin: 0 0 2px;
+}
+blockquote {
+  margin: 4px 0;
+  padding: 4px 10px;
+  border-left: 3px solid var(--line);
+  color: var(--text);
+}
+.excerpts {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.excerpts li {
+  margin-bottom: 14px;
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #93c5fd;
+  cursor: pointer;
+  font: inherit;
+}
+.issues {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.lint h2,
+.decision h2 {
+  margin-top: 0;
+}
+.tier-1 {
+  border-color: var(--ok);
+}
+.tier-2 {
+  border-color: var(--busy);
 }

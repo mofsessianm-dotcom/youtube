@@ -1,4 +1,4 @@
-import { describeError, NotImplementedError } from '@tbbe/core';
+import { describeError, NotImplementedError, ScriptEditError } from '@tbbe/core';
 import { ZodError } from 'zod';
 
 /** JSON body of a POST, or a 400. */
@@ -14,6 +14,10 @@ export class BadRequest extends Error {
   override name = 'BadRequest';
 }
 
+/** Errors that mean "not now, in this state": shown to you as a 409 with the message. */
+const CONFLICT =
+  /not awaiting approval|not on this episode's shortlist|needs notes|only be approved once lint passes/;
+
 /** Runs an action and maps known errors to clear JSON responses. */
 export async function action(run: () => Promise<unknown>): Promise<Response> {
   try {
@@ -25,7 +29,7 @@ export async function action(run: () => Promise<unknown>): Promise<Response> {
         ? 400
         : error instanceof NotImplementedError
           ? 501
-          : /not awaiting approval|not on this episode's shortlist|needs notes/.test(String(error))
+          : error instanceof ScriptEditError || CONFLICT.test(String(error))
             ? 409
             : 500;
     return Response.json({ ok: false, error: describeError(error) }, { status });
