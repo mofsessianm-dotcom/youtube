@@ -6,6 +6,27 @@ import type {
   EdgarSubmissions,
 } from '@tbbe/core';
 
+/** A fictional 10-K: table of contents, then Items 1, 1A and 7 with quotable sentences. */
+function mockTenK(name: string): string {
+  return [
+    `${name} Annual Report on Form 10-K for the fiscal year ended December 31, 2025`,
+    'Table of Contents',
+    'Item 1. Business 3',
+    'Item 1A. Risk Factors 9',
+    'Item 7. Management Discussion and Analysis 30',
+    'Item 1. Business',
+    `${name} designs and sells widgets through 412 superstores in 38 states.`,
+    'Item 1A. Risk Factors',
+    'Our results depend on a single store format, and a failure of that format would materially harm our business.',
+    'In 2004 we committed most of our capital to converting existing stores to the superstore format.',
+    'Item 7. Management Discussion and Analysis',
+    'Net sales increased 22 percent in fiscal 2025, to $3.8 billion, driven by new superstores.',
+    'We closed 61 smaller stores during the year and recorded charges of $214 million.',
+    'Item 8. Financial Statements',
+    'See the accompanying notes.',
+  ].join('\n\n');
+}
+
 const COMPANIES: Record<string, { cik: string; name: string }> = {
   ACME: { cik: '0000000001', name: 'Acme Widgets Inc (mock)' },
 };
@@ -34,7 +55,7 @@ export class MockEdgarProvider implements EdgarProvider {
     const company = this.find(cik);
     return {
       url: `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${accessionNumber.replace(/-/g, '')}/${primaryDocument}`,
-      text: `${company.name} Annual Report on Form 10-K\n\nItem 1A. Risk Factors\n\nOur business depends on a small number of widget suppliers.`,
+      text: mockTenK(company.name),
     };
   }
 
@@ -44,14 +65,16 @@ export class MockEdgarProvider implements EdgarProvider {
       cik,
       name: company.name,
       tickers: ['ACME'],
+      website: 'https://www.acme-widgets.example',
+      investorWebsite: 'https://investors.acme-widgets.example',
       filings: [
-        {
-          accessionNumber: '0000000001-26-000010',
+        ...[2025, 2024, 2023, 2022, 2021].map((year) => ({
+          accessionNumber: `0000000001-${String(year + 1).slice(2)}-000010`,
           form: '10-K',
-          filingDate: '2026-02-20',
-          reportDate: '2025-12-31',
-          primaryDocument: 'acme-10k-2025.htm',
-        },
+          filingDate: `${year + 1}-02-20`,
+          reportDate: `${year}-12-31`,
+          primaryDocument: `acme-10k-${year}.htm`,
+        })),
         {
           accessionNumber: '0000000001-25-000042',
           form: '8-K',

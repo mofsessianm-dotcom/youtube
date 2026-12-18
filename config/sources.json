@@ -70,6 +70,15 @@
     ]
   },
   "neverCite": ["wikipedia.org", "wikiwand.com", "wikimedia.org"],
-  "targets": { "minSources": 8, "minTier1Public": 3 },
-  "limits": { "maxCandidateUrls": 15, "maxSources": 20, "maxExcerptsPerSource": 8 }
+  "targets": {
+    "minSources": 8,
+    "minTier1Public": 3
+  },
+  "limits": {
+    "maxCandidateUrls": 15,
+    "maxSources": 20,
+    "maxExcerptsPerSource": 8,
+    "maxDocumentChars": 60000,
+    "xbrlYears": 12
+  }
 }

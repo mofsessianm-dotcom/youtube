@@ -10,6 +10,8 @@ import {
 } from './names';
 import { StageRegistry } from './registry';
 import { gateTopic } from './gate-topic';
+import { researchCollect } from './research-collect';
+import { researchPlan } from './research-plan';
 import { selftestA, selftestB, selftestC } from './selftest';
 import { topicDiscover } from './topic-discover';
 import { topicScore } from './topic-score';
@@ -87,6 +89,8 @@ const IMPLEMENTED: StageDefinition[] = [
   topicDiscover as StageDefinition,
   topicScore as StageDefinition,
   gateTopic as StageDefinition,
+  researchPlan as StageDefinition,
+  researchCollect as StageDefinition,
 ];
 
 /** Every reserved stage, the gates, the selftest stages, and the main and selftest pipelines. */

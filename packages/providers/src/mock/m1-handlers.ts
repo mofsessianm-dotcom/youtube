@@ -1,5 +1,6 @@
 import { overlap, readInput, sha256Hex } from '@tbbe/core';
 import type { MockLlmHandler, MockLlmRequest } from './llm';
+import { M1_RESEARCH_MOCK_HANDLERS } from './m1-research-handlers';
 
 /**
  * Mock answers for the milestone 1 stages. They read each prompt's INPUT (JSON) block, so they
@@ -146,8 +147,15 @@ const story: MockLlmHandler = (request) => {
     data: {
       scores: candidates.map((c) => ({
         id: c.id,
-        story: Math.round(pseudo(`story:${c.company}`, 4, 9.5) * 10) / 10,
-        evergreen: Math.round(pseudo(`ever:${c.company}`, 5, 8.5) * 10) / 10,
+        // Acme (the public company with filings) rates highest, so tests can rely on it.
+        story:
+          c.company === 'Acme Widgets'
+            ? 10
+            : Math.round(pseudo(`story:${c.company}`, 4, 9) * 10) / 10,
+        evergreen:
+          c.company === 'Acme Widgets'
+            ? 9
+            : Math.round(pseudo(`ever:${c.company}`, 5, 8.5) * 10) / 10,
         notes: {
           decisiveMoment: 'One clear decision (mock).',
           stakes: 'Hundreds of jobs and a market (mock).',
@@ -161,6 +169,7 @@ const story: MockLlmHandler = (request) => {
 };
 
 export const M1_MOCK_HANDLERS: Record<string, MockLlmHandler> = {
+  ...M1_RESEARCH_MOCK_HANDLERS,
   'topic.discover': discover,
   'topic.dedupe': dedupe,
   'topic.relevance': relevance,

@@ -75,6 +75,10 @@ export const sourcesSchema = z.object({
     maxCandidateUrls: z.number().int().min(1),
     maxSources: z.number().int().min(1),
     maxExcerptsPerSource: z.number().int().min(1),
+    /** Characters of a document sent to extraction (longer documents are cut). */
+    maxDocumentChars: z.number().int().min(1000),
+    /** Fiscal years of XBRL facts in the financial-facts snapshot. */
+    xbrlYears: z.number().int().min(1).max(30),
   }),
 });
 export type SourcesConfig = z.infer<typeof sourcesSchema>;

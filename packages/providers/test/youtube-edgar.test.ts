@@ -234,3 +234,24 @@ describe('SEC EDGAR adapter (real response shapes from data.sec.gov)', () => {
     expect(Date.now() - start).toBeGreaterThanOrEqual(180); // 5 requests at 20/s
   });
 });
+
+describe('facts snapshot from the real Netflix company facts', () => {
+  it('turns real XBRL data into quotable annual lines', async () => {
+    const { buildFactsSnapshot } = await import('@tbbe/core');
+    const routes = (url: string) => ({
+      body: url.includes('companyfacts') ? fixture('companyfacts-CIK0001065280.json') : '{}',
+    });
+    const { impl } = fakeFetch(routes);
+    const edgar = new SecEdgarProvider({
+      userAgent: 'x a@b.co',
+      fetch: impl,
+      limiter: new TokenBucket(1000, 10),
+    });
+    const snap = buildFactsSnapshot(await edgar.getCompanyFacts('1065280'), 12);
+    expect(snap.lines.length).toBeGreaterThan(0);
+    expect(
+      snap.lines.every((l) => /fiscal year ended \d{4}-\d{2}-\d{2}: [\d,]+ USD/.test(l.text)),
+    ).toBe(true);
+    expect(snap.lines.every((l) => / 10-K filed /.test(l.text))).toBe(true);
+  });
+});

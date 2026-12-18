@@ -4,7 +4,10 @@ import path from 'node:path';
 import {
   createLogger,
   listPastTopics,
+  normaliseForMatch,
   parseEnv,
+  researchCollectOutputSchema,
+  researchPlanOutputSchema,
   startTopicSearch,
   topicScoreOutputSchema,
   topicSearchParamsSchema,
@@ -100,7 +103,7 @@ describe('topic search: discover, score, pick (mock providers)', () => {
 
     const acme = scored.find((c) => c.company === 'Acme Widgets')!;
     expect(acme.cik).toBe('0000000001');
-    expect(acme.evidence).toMatchObject({ sourceability: { method: 'edgar', annualReports: 1 } });
+    expect(acme.evidence).toMatchObject({ sourceability: { method: 'edgar', annualReports: 5 } });
     const demand = (
       acme.evidence as { demand: { videos: { outlierRatio: number | null; url: string }[] } }
     ).demand;
@@ -157,7 +160,8 @@ describe('topic search: discover, score, pick (mock providers)', () => {
 
   it('picking a topic turns the search into that episode and moves on to research', async () => {
     const { engine, db } = orchestrator;
-    const pick = shortlist[1]!;
+    const pick = shortlist.find((s) => s.company === 'Acme Widgets')!;
+    expect(pick).toBeDefined();
     await engine.decideGate({
       episodeId,
       gate: 'gate.topic',
@@ -175,5 +179,61 @@ describe('topic search: discover, score, pick (mock providers)', () => {
       db.stageRun.findFirst({ where: { episodeId, stage: 'research.plan' } }),
     );
     expect(await listPastTopics(db)).toContainEqual({ company: pick.company, angle: pick.angle });
+  });
+
+  it('research.plan writes 10 to 15 questions across the six beats', async () => {
+    const { db, storage } = orchestrator;
+    const run = await waitFor('research.plan to succeed', async () =>
+      db.stageRun.findFirst({ where: { episodeId, stage: 'research.plan', status: 'succeeded' } }),
+    );
+    const plan = researchPlanOutputSchema.parse(
+      JSON.parse((await storage.get(run.outputRef!)).toString()),
+    );
+    expect(plan.questions.length).toBeGreaterThanOrEqual(10);
+    expect(plan.questions.length).toBeLessThanOrEqual(15);
+    expect(new Set(plan.questions.map((q) => q.beat)).size).toBe(6);
+    expect(plan.topic.company).toBe('Acme Widgets');
+  });
+
+  it('research.collect stores at least 8 sources (3 tier 1 for a public company), all quotes verbatim', async () => {
+    const { db, storage } = orchestrator;
+    const run = await waitFor(
+      'research.collect to succeed',
+      async () =>
+        db.stageRun.findFirst({
+          where: { episodeId, stage: 'research.collect', status: 'succeeded' },
+        }),
+      { timeoutMs: 60_000 },
+    );
+    const out = researchCollectOutputSchema.parse(
+      JSON.parse((await storage.get(run.outputRef!)).toString()),
+    );
+    expect(out.isPublic).toBe(true);
+    expect(out.counts.sources).toBeGreaterThanOrEqual(8);
+    expect(out.counts.tier1).toBeGreaterThanOrEqual(3);
+    expect(out.rejectedQuotes).toBeGreaterThan(0); // the invented quotes were dropped
+
+    const sources = await db.source.findMany({ where: { episodeId }, include: { excerpts: true } });
+    expect(sources.map((s) => s.id).sort()).toEqual([...out.sourceIds].sort());
+    expect(sources.some((s) => s.url.includes('wikipedia.org'))).toBe(false);
+    expect(sources.some((s) => s.url.includes('paywalled.example.com'))).toBe(false);
+    const facts = sources.find((s) => s.url.includes('data.sec.gov/api/xbrl/companyfacts'));
+    expect(facts).toMatchObject({ tier: 1, kind: 'sec_filing' });
+    expect(facts!.excerpts[0]!.text).toMatch(/^Revenue \(us-gaap:Revenues\), fiscal year ended/);
+    const tenK = sources.find((s) => s.url.includes('/Archives/edgar/data/1/'));
+    expect(tenK!.excerpts.some((e) => e.text.includes('single store format'))).toBe(true);
+    expect(sources.find((s) => s.url.includes('reuters.com'))).toMatchObject({
+      tier: 2,
+      kind: 'news',
+      publisher: 'reuters.com',
+    });
+    expect(sources.find((s) => s.url.includes('someblog'))).toMatchObject({ tier: 3 });
+
+    for (const source of sources) {
+      const snapshot = normaliseForMatch((await storage.get(source.snapshotPath)).toString());
+      expect(source.excerpts.length).toBeGreaterThan(0);
+      for (const excerpt of source.excerpts)
+        expect(snapshot).toContain(normaliseForMatch(excerpt.text));
+    }
   });
 });
