@@ -4,6 +4,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { resolveFromRoot } from '@tbbe/core';
+import { createDb } from '@tbbe/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ManagedProcess, REPO_ROOT } from '../../../test/setup/processes';
 
@@ -47,9 +48,22 @@ describe('Milestone 0 gate (dashboard)', () => {
   let address: { address: string; port: number };
 
   beforeAll(async () => {
+    const rerun = 'Run `pnpm test:gate` (engine then dashboard) instead of this suite alone.';
     const file = path.join(resolveFromRoot(process.env.DATA_DIR!), 'gate-episodes.json');
-    if (!existsSync(file)) throw new Error('No gate episodes: run `pnpm test:gate:engine` first.');
+    if (!existsSync(file)) throw new Error(`No gate episodes recorded. ${rerun}`);
     episodes = JSON.parse(readFileSync(file, 'utf8')) as GateEpisodes;
+    // Another suite (integration, or the engine gate run again) resets the shared test database.
+    const db = createDb(process.env.DATABASE_URL!, { max: 1 });
+    try {
+      const found = await db.episode.count({
+        where: { id: { in: [episodes.ok.id, episodes.budget.id] } },
+      });
+      if (found !== 2) {
+        throw new Error(`The gate episodes are no longer in the test database. ${rerun}`);
+      }
+    } finally {
+      await db.$disconnect();
+    }
 
     execFileSync('pnpm', ['--filter', '@tbbe/web', 'build'], { cwd: REPO_ROOT, stdio: 'pipe' });
     const port = await freePort();
