@@ -1,6 +1,7 @@
 import { overlap, readInput, sha256Hex } from '@tbbe/core';
 import type { MockLlmHandler, MockLlmRequest } from './llm';
 import { M1_RESEARCH_MOCK_HANDLERS } from './m1-research-handlers';
+import { M1_SCRIPT_MOCK_HANDLERS } from './m1-script-handlers';
 
 /**
  * Mock answers for the milestone 1 stages. They read each prompt's INPUT (JSON) block, so they
@@ -170,6 +171,7 @@ const story: MockLlmHandler = (request) => {
 
 export const M1_MOCK_HANDLERS: Record<string, MockLlmHandler> = {
   ...M1_RESEARCH_MOCK_HANDLERS,
+  ...M1_SCRIPT_MOCK_HANDLERS,
   'topic.discover': discover,
   'topic.dedupe': dedupe,
   'topic.relevance': relevance,

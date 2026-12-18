@@ -12,6 +12,13 @@ import { StageRegistry } from './registry';
 import { gateTopic } from './gate-topic';
 import { researchCollect } from './research-collect';
 import { researchPlan } from './research-plan';
+import {
+  gateScript,
+  scriptDraft,
+  scriptFactcheck,
+  scriptLint,
+  scriptRevise,
+} from './script-stages';
 import { selftestA, selftestB, selftestC } from './selftest';
 import { topicDiscover } from './topic-discover';
 import { topicScore } from './topic-score';
@@ -91,6 +98,11 @@ const IMPLEMENTED: StageDefinition[] = [
   gateTopic as StageDefinition,
   researchPlan as StageDefinition,
   researchCollect as StageDefinition,
+  scriptDraft as StageDefinition,
+  scriptFactcheck as StageDefinition,
+  scriptRevise as StageDefinition,
+  scriptLint as StageDefinition,
+  gateScript as StageDefinition,
 ];
 
 /** Every reserved stage, the gates, the selftest stages, and the main and selftest pipelines. */

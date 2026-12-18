@@ -9,4 +9,5 @@ export * from './mock/llm';
 export * from './mock/llm-handlers';
 export * from './mock/m1-handlers';
 export * from './mock/m1-research-handlers';
+export * from './mock/m1-script-handlers';
 export * from './mock/youtube';

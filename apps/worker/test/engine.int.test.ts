@@ -28,8 +28,9 @@ const aOut = z.object({ mode: paramsSchema.shape.mode, fromA: z.literal(true) })
 
 function testRegistry(): StageRegistry {
   const registry = createDefaultRegistry();
-  // A generic pass-through gate: the real gate.topic expects a topic shortlist as input.
+  // Generic pass-through gates: the real ones expect a topic shortlist or a lint report.
   registry.replace(gateStage('gate.topic'));
+  registry.replace(gateStage('gate.script'));
   registry.replace(
     defineStage({
       name: 'selftest.a',

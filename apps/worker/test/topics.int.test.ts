@@ -14,6 +14,7 @@ import {
 } from '@tbbe/core';
 import type { Worker } from 'bullmq';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { clearTestData } from '../../../test/setup/reset-test-infra';
 import type { z } from 'zod';
 import { createOrchestrator, type Orchestrator } from '../src/orchestrator';
 import { startWorker } from '../src/worker';
@@ -25,6 +26,8 @@ describe('topic search: discover, score, pick (mock providers)', () => {
   let worker: Worker;
 
   beforeAll(async () => {
+    // Past topics shape discovery: start from an empty database, whatever ran before.
+    await clearTestData();
     dataDir = mkdtempSync(path.join(os.tmpdir(), 'tbbe-topics-'));
     const env = parseEnv({ ...process.env, DATA_DIR: dataDir, RETRY_BASE_DELAY_MS: '50' });
     orchestrator = createOrchestrator(env, { logger: createLogger({ level: 'silent' }) });
