@@ -1,0 +1,373 @@
+// The Business Behind Everything: data model.
+// Migrations are additive only: never drop or rename a column that holds data; add a new one
+// and backfill. Asset and the later-milestone statuses exist now so later stages need no
+// migration redesign.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// <generated:EpisodeStatus> Generated from the stage registry: run `pnpm db:gen-status`, don't edit.
+enum EpisodeStatus {
+  created
+  topic_discover_running
+  topic_discover_failed
+  topic_score_running
+  topic_score_failed
+  awaiting_topic_approval
+  research_plan_running
+  research_plan_failed
+  research_collect_running
+  research_collect_failed
+  script_draft_running
+  script_draft_failed
+  script_factcheck_running
+  script_factcheck_failed
+  script_revise_running
+  script_revise_failed
+  script_lint_running
+  script_lint_failed
+  awaiting_script_approval
+  scenes_plan_running
+  scenes_plan_failed
+  voice_generate_running
+  voice_generate_failed
+  visuals_plan_running
+  visuals_plan_failed
+  visuals_generate_running
+  visuals_generate_failed
+  render_assemble_running
+  render_assemble_failed
+  packaging_generate_running
+  packaging_generate_failed
+  shorts_cut_running
+  shorts_cut_failed
+  qa_run_running
+  qa_run_failed
+  awaiting_final_approval
+  publish_upload_running
+  publish_upload_failed
+  selftest_a_running
+  selftest_a_failed
+  selftest_b_running
+  selftest_b_failed
+  selftest_c_running
+  selftest_c_failed
+  paused_budget
+  completed
+  published
+  rejected
+  canceled
+}
+// </generated:EpisodeStatus>
+
+enum TopicStatus {
+  candidate
+  shortlisted
+  picked
+  rejected
+}
+
+enum SourceKind {
+  sec_filing
+  court_record
+  company_statement
+  official_data
+  trade_press
+  news
+  other
+}
+
+enum ScriptAuthor {
+  ai
+  human
+}
+
+enum ScriptStatus {
+  draft
+  in_review
+  approved
+  rejected
+  superseded
+}
+
+enum ClaimType {
+  number
+  date
+  name
+  allegation
+  quote
+  general
+}
+
+enum ClaimVerdict {
+  unverified
+  supported
+  partial
+  contradicted
+  insufficient
+}
+
+enum ApprovalGate {
+  topic
+  script
+  final
+}
+
+enum ApprovalDecision {
+  approved
+  changes_requested
+  rejected
+}
+
+enum StageRunStatus {
+  queued
+  running
+  succeeded
+  failed
+  paused_budget
+  canceled
+  awaiting_approval
+}
+
+model Episode {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  workingTitle  String
+  company       String?
+  status        EpisodeStatus @default(created)
+  /// Which pipeline the episode runs: "main" or "selftest".
+  pipeline      String        @default("main")
+  /// Input for the pipeline's first stage (typed topic, seed themes, selftest options).
+  params        Json          @default("{}")
+  targetMinutes Int           @default(11)
+  costCapUsd    Decimal       @default(10) @db.Decimal(12, 4)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  topicCandidates TopicCandidate[]
+  sources         Source[]
+  scriptVersions  ScriptVersion[]
+  approvals       Approval[]
+  stageRuns       StageRun[]
+  costEntries     CostEntry[]
+  budgetHolds     BudgetHold[]
+  assets          Asset[]
+
+  @@index([status])
+}
+
+model TopicCandidate {
+  id                 String      @id @default(cuid())
+  company            String
+  angle              String
+  decisiveMoment     String
+  logline            String
+  demandScore        Float?
+  gapScore           Float?
+  sourceabilityScore Float?
+  storyScore         Float?
+  evergreenScore     Float?
+  totalScore         Float?
+  /// Competing videos with outlier ratios and links, filing counts.
+  evidence           Json        @default("{}")
+  status             TopicStatus @default(candidate)
+  episodeId          String?
+  createdAt          DateTime    @default(now())
+
+  episode Episode? @relation(fields: [episodeId], references: [id])
+
+  @@index([company])
+  @@index([status])
+}
+
+model Source {
+  id           String     @id @default(cuid())
+  episodeId    String
+  url          String
+  title        String
+  publisher    String?
+  kind         SourceKind
+  /// 1 to 3, enforced by a CHECK constraint in the migration.
+  tier         Int
+  publishedAt  DateTime?
+  accessedAt   DateTime
+  contentHash  String
+  /// Storage key of the stored text copy (not an absolute path).
+  snapshotPath String
+  createdAt    DateTime   @default(now())
+
+  episode  Episode   @relation(fields: [episodeId], references: [id])
+  excerpts Excerpt[]
+
+  @@index([episodeId])
+}
+
+model Excerpt {
+  id        String   @id @default(cuid())
+  sourceId  String
+  /// Verbatim quote.
+  text      String
+  /// Section, page or paragraph.
+  locator   String
+  createdAt DateTime @default(now())
+
+  source Source         @relation(fields: [sourceId], references: [id])
+  claims ClaimExcerpt[]
+
+  @@index([sourceId])
+}
+
+model ScriptVersion {
+  id               String       @id @default(cuid())
+  episodeId        String
+  version          Int
+  author           ScriptAuthor
+  body             Json
+  wordCount        Int
+  estimatedSeconds Int
+  status           ScriptStatus @default(draft)
+  createdAt        DateTime     @default(now())
+
+  episode Episode @relation(fields: [episodeId], references: [id])
+  claims  Claim[]
+
+  @@unique([episodeId, version])
+}
+
+model Claim {
+  id              String       @id @default(cuid())
+  scriptVersionId String
+  /// The claim's id inside the script body, e.g. "c3".
+  key             String
+  text            String
+  type            ClaimType
+  /// 1, or 2 for allegations.
+  requiredSources Int          @default(1)
+  verdict         ClaimVerdict @default(unverified)
+  verifierNote    String?
+
+  scriptVersion ScriptVersion  @relation(fields: [scriptVersionId], references: [id])
+  excerpts      ClaimExcerpt[]
+
+  @@unique([scriptVersionId, key])
+}
+
+model ClaimExcerpt {
+  claimId   String
+  excerptId String
+
+  claim   Claim   @relation(fields: [claimId], references: [id])
+  excerpt Excerpt @relation(fields: [excerptId], references: [id])
+
+  @@id([claimId, excerptId])
+}
+
+model Approval {
+  id         String           @id @default(cuid())
+  episodeId  String
+  gate       ApprovalGate
+  decision   ApprovalDecision
+  notes      String?
+  /// The gate's StageRun this decision applies to (ties the approval to the gate's input).
+  stageRunId String?
+  decidedAt  DateTime         @default(now())
+
+  episode  Episode   @relation(fields: [episodeId], references: [id])
+  stageRun StageRun? @relation(fields: [stageRunId], references: [id])
+
+  @@index([episodeId, gate])
+}
+
+model StageRun {
+  id             String         @id @default(cuid())
+  episodeId      String
+  stage          String
+  stageVersion   Int
+  /// hash(episodeId, stage, stageVersion, inputHash). A succeeded run with the same key is reused.
+  idempotencyKey String
+  inputHash      String
+  status         StageRunStatus
+  /// 1-based execution attempt for this key. 0 for a reuse record.
+  attempt        Int
+  inputRef       String?
+  outputRef      String?
+  error          String?
+  /// Set on reuse records: the succeeded run whose output was reused instead of running again.
+  reusedFromId   String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime       @default(now())
+
+  episode     Episode      @relation(fields: [episodeId], references: [id])
+  reusedFrom  StageRun?    @relation("Reuse", fields: [reusedFromId], references: [id])
+  reusedBy    StageRun[]   @relation("Reuse")
+  costEntries CostEntry[]
+  budgetHolds BudgetHold[]
+  approvals   Approval[]
+
+  @@index([idempotencyKey, status])
+  @@index([episodeId, createdAt])
+}
+
+model CostEntry {
+  id         String   @id @default(cuid())
+  episodeId  String
+  stageRunId String?
+  provider   String
+  model      String?
+  /// input_tokens, output_tokens, web_search_requests, youtube_quota_units, ...
+  unit       String
+  quantity   Decimal  @db.Decimal(20, 4)
+  usd        Decimal  @db.Decimal(14, 8)
+  createdAt  DateTime @default(now())
+
+  episode  Episode   @relation(fields: [episodeId], references: [id])
+  stageRun StageRun? @relation(fields: [stageRunId], references: [id])
+
+  @@index([episodeId])
+}
+
+/// A reserved estimate for a paid call in flight. Spend + open holds + new estimate must stay
+/// under the episode's cap; the hold is released when the actual cost is recorded.
+model BudgetHold {
+  id          String    @id @default(cuid())
+  episodeId   String
+  stageRunId  String?
+  usd         Decimal   @db.Decimal(14, 8)
+  description String?
+  createdAt   DateTime  @default(now())
+  releasedAt  DateTime?
+
+  episode  Episode   @relation(fields: [episodeId], references: [id])
+  stageRun StageRun? @relation(fields: [stageRunId], references: [id])
+
+  @@index([episodeId, releasedAt])
+}
+
+/// Narration, visuals, music and renders (milestones 2 and later).
+model Asset {
+  id          String   @id @default(cuid())
+  episodeId   String
+  kind        String
+  provider    String?
+  /// Storage key, not an absolute path.
+  path        String
+  contentHash String
+  licence     String?
+  attribution String?
+  sourceUrl   String?
+  usd         Decimal  @default(0) @db.Decimal(14, 8)
+  createdAt   DateTime @default(now())
+
+  episode Episode @relation(fields: [episodeId], references: [id])
+
+  @@index([episodeId, kind])
+}

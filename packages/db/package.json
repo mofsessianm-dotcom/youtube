@@ -11,7 +11,9 @@
     "generate": "prisma generate",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate",
+    "migrate:reset": "prisma migrate reset"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
